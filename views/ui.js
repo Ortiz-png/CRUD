@@ -1,13 +1,13 @@
 import { escapeHtml } from '../models/utils.js';
 
 const NAV_ITEMS = [
-  { key: 'dashboard', label: 'Inicio', rootHref: './index.html', viewHref: '../index.html' },
-  { key: 'programas', label: 'Programas', rootHref: './views/programas.html', viewHref: './programas.html' },
-  { key: 'aprendices', label: 'Aprendices', rootHref: './views/aprendices.html', viewHref: './aprendices.html' },
-  { key: 'instructores', label: 'Instructores', rootHref: './views/instructores.html', viewHref: './instructores.html' },
-  { key: 'cursos', label: 'Cursos', rootHref: './views/cursos.html', viewHref: './cursos.html' },
-  { key: 'matriculas', label: 'Matrículas', rootHref: './views/matriculas.html', viewHref: './matriculas.html' },
-  { key: 'calificaciones', label: 'Calificaciones', rootHref: './views/calificaciones.html', viewHref: './calificaciones.html' },
+  { key: 'dashboard', label: 'Inicio', icon: 'bi-house', rootHref: './index.html', viewHref: '../index.html' },
+  { key: 'programas', label: 'Programas', icon: 'bi-journal-bookmark', rootHref: './views/programas.html', viewHref: './programas.html' },
+  { key: 'aprendices', label: 'Aprendices', icon: 'bi-people', rootHref: './views/aprendices.html', viewHref: './aprendices.html' },
+  { key: 'instructores', label: 'Instructores', icon: 'bi-person-badge', rootHref: './views/instructores.html', viewHref: './instructores.html' },
+  { key: 'cursos', label: 'Cursos', icon: 'bi-easel', rootHref: './views/cursos.html', viewHref: './cursos.html' },
+  { key: 'matriculas', label: 'Matrículas', icon: 'bi-card-checklist', rootHref: './views/matriculas.html', viewHref: './matriculas.html' },
+  { key: 'calificaciones', label: 'Calificaciones', icon: 'bi-award', rootHref: './views/calificaciones.html', viewHref: './calificaciones.html' },
 ];
 
 /**
@@ -22,12 +22,12 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
       const href = isRoot ? item.rootHref : item.viewHref;
       const isCurrent = item.key === activePage;
       return `
-        <li>
+        <li class="nav-item">
           <a
             href="${href}"
-            class="nav-link"
+            class="nav-link ${isCurrent ? 'active fw-semibold' : ''}"
             ${isCurrent ? 'aria-current="page"' : ''}
-          >${escapeHtml(item.label)}</a>
+          ><i class="bi ${item.icon} me-1"></i>${escapeHtml(item.label)}</a>
         </li>
       `;
     }).join('');
@@ -35,53 +35,53 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
     const homeHref = isRoot ? './index.html' : '../index.html';
 
     headerSlot.innerHTML = `
-      <a class="skip-link" href="#main-content">Ir al contenido principal</a>
-      <header class="topbar">
-        <div class="topbar-wrap">
-          <div class="topbar-inner">
-            <a href="${homeHref}" class="brand">
-              <span class="brand-mark" aria-hidden="true">GA</span>
-              <span>Gestión Académica</span>
-            </a>
-            <button
-              type="button"
-              class="nav-toggle"
-              aria-expanded="false"
-              aria-controls="primary-nav"
-              aria-label="Abrir menú de navegación"
-            >Menú</button>
-          </div>
-          <nav aria-label="Navegación principal">
-            <ul id="primary-nav" class="nav-list">
+      <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+        <div class="container">
+          <a href="${homeHref}" class="navbar-brand fw-semibold">
+            <i class="bi bi-mortarboard-fill me-2"></i>Gestión Académica
+          </a>
+          <button
+            class="navbar-toggler"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#primary-nav"
+            aria-controls="primary-nav"
+            aria-expanded="false"
+            aria-label="Abrir menú de navegación"
+          >
+            <span class="navbar-toggler-icon"></span>
+          </button>
+          <div class="collapse navbar-collapse" id="primary-nav">
+            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
               ${linksHtml}
             </ul>
-          </nav>
+          </div>
         </div>
-      </header>
+      </nav>
     `;
-
-    const toggle = headerSlot.querySelector('.nav-toggle');
-    const navList = headerSlot.querySelector('#primary-nav');
-    if (toggle && navList) {
-      toggle.addEventListener('click', () => {
-        const expanded = toggle.getAttribute('aria-expanded') === 'true';
-        toggle.setAttribute('aria-expanded', String(!expanded));
-        navList.classList.toggle('is-open', !expanded);
-      });
-    }
   }
 
   if (footerSlot) {
     footerSlot.innerHTML = `
-      <footer class="app-footer">
-        Sistema de Gestión Académica · Arquitectura MVC · json-server + JS Modular
+      <footer class="border-top bg-white py-3 mt-auto">
+        <div class="container text-center text-muted small">
+          Sistema de Gestión Académica · json-server + JS
+        </div>
       </footer>
     `;
   }
 }
 
 export function badge(text, variant = 'neutral') {
-  return `<span class="badge badge-${variant}">${escapeHtml(text)}</span>`;
+  const bsMap = {
+    neutral: 'text-bg-secondary',
+    success: 'text-bg-success',
+    danger: 'text-bg-danger',
+    warning: 'text-bg-warning',
+    info: 'text-bg-primary',
+  };
+  const cls = bsMap[variant] ?? 'text-bg-secondary';
+  return `<span class="badge ${cls} badge-${variant}">${escapeHtml(text)}</span>`;
 }
 
 function getToastContainer() {
@@ -227,9 +227,9 @@ export function renderTable(
     .join('');
 
   container.innerHTML = `
-    <div class="table-wrap">
-      <table class="data-table">
-        <thead>
+    <div class="table-responsive table-wrap">
+      <table class="table table-striped table-hover align-middle mb-0 data-table">
+        <thead class="table-light">
           <tr>
             ${headHtml}
             ${hasActions ? '<th scope="col">Acciones</th>' : ''}

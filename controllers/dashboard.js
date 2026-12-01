@@ -41,49 +41,62 @@ function renderKpis(data) {
     {
       href: './views/programas.html',
       label: 'Programas',
+      icon: 'bi-journal-bookmark',
       value: programas.length,
       meta: `${activePrograms} activo(s)`,
     },
     {
       href: './views/aprendices.html',
       label: 'Aprendices',
+      icon: 'bi-people',
       value: aprendices.length,
       meta: `${activeAprendices} activo(s)`,
     },
     {
       href: './views/instructores.html',
       label: 'Instructores',
+      icon: 'bi-person-badge',
       value: instructores.length,
       meta: `${activeInstructores} activo(s)`,
     },
     {
       href: './views/cursos.html',
       label: 'Cursos',
+      icon: 'bi-easel',
       value: cursos.length,
       meta: `${availableCursos} disponible(s)`,
     },
     {
       href: './views/matriculas.html',
       label: 'Matrículas',
+      icon: 'bi-card-checklist',
       value: matriculas.length,
       meta: `${activeMatriculas} matriculado(s)`,
     },
     {
       href: './views/calificaciones.html',
       label: 'Calificaciones',
+      icon: 'bi-award',
       value: calificaciones.length,
-      meta: `Promedio general: ${avgNota}`,
+      meta: `Promedio: ${avgNota}`,
     },
   ];
 
   kpiGrid.innerHTML = cards
     .map(
       (c) => `
-      <a href="${c.href}" class="kpi-card">
-        <span class="kpi-label">${escapeHtml(c.label)}</span>
-        <span class="kpi-value">${escapeHtml(c.value)}</span>
-        <span class="kpi-meta">${escapeHtml(c.meta)}</span>
-      </a>
+      <div class="col-6 col-md-4 col-xl-2">
+        <a href="${c.href}" class="card h-100 text-decoration-none text-dark shadow-sm kpi-link">
+          <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
+              <span>${escapeHtml(c.label)}</span>
+              <i class="bi ${c.icon}"></i>
+            </div>
+            <div class="fs-3 fw-bold lh-1 mb-1">${escapeHtml(c.value)}</div>
+            <div class="text-muted small">${escapeHtml(c.meta)}</div>
+          </div>
+        </a>
+      </div>
     `
     )
     .join('');
@@ -91,20 +104,20 @@ function renderKpis(data) {
 
 function renderGradeSummary(grouped) {
   if (!grouped.length) {
-    gradeSummary.innerHTML = '<p class="state-desc">Aún no hay calificaciones registradas.</p>';
+    gradeSummary.innerHTML = '<p class="text-muted small mb-0">Aún no hay calificaciones registradas.</p>';
     return;
   }
 
   const ordered = sortRows(grouped, 'promedio', 'desc').slice(0, 6);
   gradeSummary.innerHTML = `
-    <ul class="list-clean">
+    <ul class="list-group list-group-flush">
       ${ordered
         .map(
           (g) => `
-          <li class="list-item">
+          <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
             <div>
-              <div style="font-weight: 600;">${escapeHtml(g.aprendizNombre)}</div>
-              <div style="font-size: 0.84rem; color: var(--text-muted);">
+              <div class="fw-semibold small">${escapeHtml(g.aprendizNombre)}</div>
+              <div class="text-muted small">
                 ${escapeHtml(g.cursoNombre)} · ${g.cantidad} nota(s)
               </div>
             </div>
@@ -118,10 +131,10 @@ function renderGradeSummary(grouped) {
 }
 
 async function loadDashboard() {
-  serverStatus.className = 'badge badge-neutral';
+  serverStatus.className = 'badge text-bg-secondary';
   serverStatus.textContent = 'Conectando...';
   loadingState(recentContainer, 4);
-  gradeSummary.innerHTML = '<div class="skeleton-row"></div>';
+  gradeSummary.innerHTML = '<p class="text-muted small mb-0">Cargando...</p>';
 
   try {
     const [programas, aprendices, instructores, cursos, matriculas, calificaciones] =
@@ -134,7 +147,7 @@ async function loadDashboard() {
         api.getAll('calificaciones'),
       ]);
 
-    serverStatus.className = 'badge badge-success';
+    serverStatus.className = 'badge text-bg-success';
     serverStatus.textContent = 'API conectada';
 
     renderKpis({ programas, aprendices, instructores, cursos, matriculas, calificaciones });
@@ -173,11 +186,11 @@ async function loadDashboard() {
     );
     renderGradeSummary(groupCalificacionesByMatricula(resolvedCalificaciones));
   } catch (error) {
-    serverStatus.className = 'badge badge-danger';
+    serverStatus.className = 'badge text-bg-danger';
     serverStatus.textContent = 'API sin conexión';
     kpiGrid.innerHTML = '';
     errorState(recentContainer, error.message, loadDashboard);
-    gradeSummary.innerHTML = `<p class="state-desc">${escapeHtml(error.message)}</p>`;
+    gradeSummary.innerHTML = `<p class="text-danger small mb-0">${escapeHtml(error.message)}</p>`;
   }
 }
 
