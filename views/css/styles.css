@@ -655,11 +655,12 @@ textarea {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(15, 23, 42, 0.52);
+  background: rgba(2, 6, 23, 0.72);
   display: grid;
   place-items: center;
   padding: 1rem;
-  z-index: 100;
+  z-index: 1055;
+  opacity: 1 !important;
 }
 
 .modal-dialog {
@@ -670,7 +671,8 @@ textarea {
   background: var(--surface);
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-md);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
+  pointer-events: auto;
 }
 
 .modal-header {

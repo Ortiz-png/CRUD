@@ -12,60 +12,72 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./css/styles.css?v=3" />
+    <link rel="stylesheet" href="./css/styles.css?v=4" />
   </head>
   <body class="app-dark-body">
     <div class="d-lg-flex min-vh-100">
       <div id="app-header" class="app-sidebar-wrap"></div>
+
       <div class="flex-grow-1 d-flex flex-column min-w-0">
-
-      <main id="main-content" class="main-content">
-        <div class="page-header">
-          <div>
-            <h1 class="page-title">Programas de Formación</h1>
-            <p class="page-subtitle">Administra programas técnicos y tecnólogos, su duración y estado.</p>
-          </div>
-          <div class="page-actions">
-            <button type="button" id="btn-export" class="btn btn-secondary">Exportar CSV</button>
-            <button type="button" id="btn-create" class="btn btn-primary">+ Nuevo programa</button>
-          </div>
-        </div>
-
-        <section class="card">
-          <div class="toolbar">
-            <div class="toolbar-field toolbar-field--search">
-              <label for="filter-search" class="toolbar-label">Buscar</label>
-              <input
-                id="filter-search"
-                type="search"
-                class="input"
-                placeholder="Nombre o código del programa..."
-              />
+        <main id="main-content" class="container-fluid px-3 px-md-4 py-4 flex-grow-1">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom border-secondary-subtle">
+            <div>
+              <h1 class="h4 fw-semibold mb-1">Programas de Formación</h1>
+              <p class="text-body-secondary mb-0 small">
+                Registra y administra programas técnicos y tecnólogos.
+              </p>
             </div>
-            <div class="toolbar-field">
-              <label for="filter-nivel" class="toolbar-label">Nivel</label>
-              <select id="filter-nivel" class="select">
-                <option value="">Todos</option>
-                <option value="Tecnólogo">Tecnólogo</option>
-                <option value="Técnico">Técnico</option>
-              </select>
+            <div class="d-flex align-items-center gap-2">
+              <button type="button" id="btn-export" class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-download me-1"></i>Exportar CSV
+              </button>
+              <button type="button" id="btn-create" class="btn btn-primary btn-sm">
+                <i class="bi bi-plus-lg me-1"></i>Nuevo programa
+              </button>
             </div>
-            <div class="toolbar-field">
-              <label for="filter-estado" class="toolbar-label">Estado</label>
-              <select id="filter-estado" class="select">
-                <option value="">Todos</option>
-                <option value="true">Activo</option>
-                <option value="false">Inactivo</option>
-              </select>
-            </div>
-            <span id="records-count" class="toolbar-meta">0 registros</span>
           </div>
 
-          <div id="table-container"></div>
-        </section>
-      </main>
+          <section class="card app-card">
+            <div class="card-body border-bottom border-secondary-subtle">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                  <label for="filter-search" class="form-label small text-body-secondary mb-1">Buscar</label>
+                  <input
+                    id="filter-search"
+                    type="search"
+                    class="form-control form-control-sm"
+                    placeholder="Nombre o código del programa..."
+                  />
+                </div>
+                <div class="col-6 col-md-3">
+                  <label for="filter-nivel" class="form-label small text-body-secondary mb-1">Nivel</label>
+                  <select id="filter-nivel" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    <option value="Tecnólogo">Tecnólogo</option>
+                    <option value="Técnico">Técnico</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label for="filter-estado" class="form-label small text-body-secondary mb-1">Estado</label>
+                  <select id="filter-estado" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                  </select>
+                </div>
+                <div class="col-md-2 text-md-end">
+                  <span id="records-count" class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">
+                    0 registros
+                  </span>
+                </div>
+              </div>
+            </div>
 
-      <div id="app-footer"></div>
+            <div id="table-container" class="card-body p-0"></div>
+          </section>
+        </main>
+
+        <div id="app-footer"></div>
       </div>
     </div>
 
