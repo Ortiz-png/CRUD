@@ -92,16 +92,16 @@ function renderKpis(data) {
     .map(
       (c) => `
       <div class="col-sm-6 col-lg-4">
-        <a href="${c.href}" class="card border-0 shadow-sm h-100 text-decoration-none text-dark kpi-link">
+        <a href="${c.href}" class="card app-card h-100 text-decoration-none text-body kpi-link">
           <div class="card-body d-flex align-items-center gap-3 p-3">
             <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 48px; height: 48px;">
               <i class="bi ${c.icon} fs-5"></i>
             </div>
             <div class="min-w-0">
-              <div class="text-secondary small">${escapeHtml(c.label)}</div>
+              <div class="text-body-secondary small">${escapeHtml(c.label)}</div>
               <div class="d-flex align-items-baseline gap-2">
                 <span class="fs-4 fw-bold lh-sm">${escapeHtml(c.value)}</span>
-                <span class="text-muted small">${escapeHtml(c.meta)}</span>
+                <span class="text-body-secondary small">${escapeHtml(c.meta)}</span>
               </div>
             </div>
           </div>
