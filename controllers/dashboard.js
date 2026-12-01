@@ -42,58 +42,68 @@ function renderKpis(data) {
       href: './views/programas.html',
       label: 'Programas',
       icon: 'bi-journal-bookmark',
+      tint: 'bg-primary-subtle text-primary',
       value: programas.length,
-      meta: `${activePrograms} activo(s)`,
+      meta: `${activePrograms} activos`,
     },
     {
       href: './views/aprendices.html',
       label: 'Aprendices',
       icon: 'bi-people',
+      tint: 'bg-success-subtle text-success',
       value: aprendices.length,
-      meta: `${activeAprendices} activo(s)`,
+      meta: `${activeAprendices} activos`,
     },
     {
       href: './views/instructores.html',
       label: 'Instructores',
       icon: 'bi-person-badge',
+      tint: 'bg-info-subtle text-info-emphasis',
       value: instructores.length,
-      meta: `${activeInstructores} activo(s)`,
+      meta: `${activeInstructores} activos`,
     },
     {
       href: './views/cursos.html',
       label: 'Cursos',
       icon: 'bi-easel',
+      tint: 'bg-warning-subtle text-warning-emphasis',
       value: cursos.length,
-      meta: `${availableCursos} disponible(s)`,
+      meta: `${availableCursos} disponibles`,
     },
     {
       href: './views/matriculas.html',
       label: 'Matrículas',
       icon: 'bi-card-checklist',
+      tint: 'bg-secondary-subtle text-secondary-emphasis',
       value: matriculas.length,
-      meta: `${activeMatriculas} matriculado(s)`,
+      meta: `${activeMatriculas} matriculados`,
     },
     {
       href: './views/calificaciones.html',
       label: 'Calificaciones',
       icon: 'bi-award',
+      tint: 'bg-primary-subtle text-primary',
       value: calificaciones.length,
-      meta: `Promedio: ${avgNota}`,
+      meta: `Promedio ${avgNota}`,
     },
   ];
 
   kpiGrid.innerHTML = cards
     .map(
       (c) => `
-      <div class="col-6 col-md-4 col-xl-2">
-        <a href="${c.href}" class="card h-100 text-decoration-none text-dark shadow-sm kpi-link">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center text-muted small mb-2">
-              <span>${escapeHtml(c.label)}</span>
-              <i class="bi ${c.icon}"></i>
+      <div class="col-sm-6 col-lg-4">
+        <a href="${c.href}" class="card border-0 shadow-sm h-100 text-decoration-none text-dark kpi-link">
+          <div class="card-body d-flex align-items-center gap-3 p-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 48px; height: 48px;">
+              <i class="bi ${c.icon} fs-5"></i>
             </div>
-            <div class="fs-3 fw-bold lh-1 mb-1">${escapeHtml(c.value)}</div>
-            <div class="text-muted small">${escapeHtml(c.meta)}</div>
+            <div class="min-w-0">
+              <div class="text-secondary small">${escapeHtml(c.label)}</div>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="fs-4 fw-bold lh-sm">${escapeHtml(c.value)}</span>
+                <span class="text-muted small">${escapeHtml(c.meta)}</span>
+              </div>
+            </div>
           </div>
         </a>
       </div>
@@ -108,13 +118,13 @@ function renderGradeSummary(grouped) {
     return;
   }
 
-  const ordered = sortRows(grouped, 'promedio', 'desc').slice(0, 6);
+  const ordered = sortRows(grouped, 'promedio', 'desc').slice(0, 4);
   gradeSummary.innerHTML = `
     <ul class="list-group list-group-flush">
       ${ordered
         .map(
           (g) => `
-          <li class="list-group-item px-0 d-flex justify-content-between align-items-center gap-2">
+          <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-2">
             <div>
               <div class="fw-semibold small">${escapeHtml(g.aprendizNombre)}</div>
               <div class="text-muted small">
@@ -131,7 +141,7 @@ function renderGradeSummary(grouped) {
 }
 
 async function loadDashboard() {
-  serverStatus.className = 'badge text-bg-secondary';
+  serverStatus.className = 'badge rounded-pill bg-secondary-subtle text-secondary-emphasis';
   serverStatus.textContent = 'Conectando...';
   loadingState(recentContainer, 4);
   gradeSummary.innerHTML = '<p class="text-muted small mb-0">Cargando...</p>';
@@ -147,7 +157,7 @@ async function loadDashboard() {
         api.getAll('calificaciones'),
       ]);
 
-    serverStatus.className = 'badge text-bg-success';
+    serverStatus.className = 'badge rounded-pill bg-success-subtle text-success-emphasis';
     serverStatus.textContent = 'API conectada';
 
     renderKpis({ programas, aprendices, instructores, cursos, matriculas, calificaciones });

@@ -25,7 +25,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
         <li class="nav-item">
           <a
             href="${href}"
-            class="nav-link ${isCurrent ? 'active fw-semibold' : ''}"
+            class="nav-link px-3 rounded-2 ${isCurrent ? 'active bg-primary-subtle text-primary fw-semibold' : 'text-secondary'}"
             ${isCurrent ? 'aria-current="page"' : ''}
           ><i class="bi ${item.icon} me-1"></i>${escapeHtml(item.label)}</a>
         </li>
@@ -35,10 +35,11 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
     const homeHref = isRoot ? './index.html' : '../index.html';
 
     headerSlot.innerHTML = `
-      <nav class="navbar navbar-expand-lg navbar-dark bg-dark border-bottom">
+      <nav class="navbar navbar-expand-lg navbar-light bg-white border-bottom py-2">
         <div class="container">
-          <a href="${homeHref}" class="navbar-brand fw-semibold">
-            <i class="bi bi-mortarboard-fill me-2"></i>Gestión Académica
+          <a href="${homeHref}" class="navbar-brand fw-semibold text-dark d-flex align-items-center gap-2">
+            <i class="bi bi-mortarboard-fill text-primary"></i>
+            <span>Gestión Académica</span>
           </a>
           <button
             class="navbar-toggler"
@@ -52,7 +53,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
             <span class="navbar-toggler-icon"></span>
           </button>
           <div class="collapse navbar-collapse" id="primary-nav">
-            <ul class="navbar-nav ms-auto mb-2 mb-lg-0">
+            <ul class="navbar-nav ms-auto gap-1 mb-2 mb-lg-0">
               ${linksHtml}
             </ul>
           </div>
@@ -74,14 +75,14 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
 
 export function badge(text, variant = 'neutral') {
   const bsMap = {
-    neutral: 'text-bg-secondary',
-    success: 'text-bg-success',
-    danger: 'text-bg-danger',
-    warning: 'text-bg-warning',
-    info: 'text-bg-primary',
+    neutral: 'bg-secondary-subtle text-secondary-emphasis',
+    success: 'bg-success-subtle text-success-emphasis',
+    danger: 'bg-danger-subtle text-danger-emphasis',
+    warning: 'bg-warning-subtle text-warning-emphasis',
+    info: 'bg-primary-subtle text-primary-emphasis',
   };
-  const cls = bsMap[variant] ?? 'text-bg-secondary';
-  return `<span class="badge ${cls} badge-${variant}">${escapeHtml(text)}</span>`;
+  const cls = bsMap[variant] ?? 'bg-secondary-subtle text-secondary-emphasis';
+  return `<span class="badge rounded-pill ${cls} badge-${variant}">${escapeHtml(text)}</span>`;
 }
 
 function getToastContainer() {

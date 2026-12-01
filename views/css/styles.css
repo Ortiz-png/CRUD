@@ -828,6 +828,10 @@ textarea {
   text-align: center;
 }
 
+.app-body {
+  background-color: #f5f7fb;
+}
+
 .kpi-link {
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
