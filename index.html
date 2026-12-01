@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Inicio · Gestión Académica</title>
+    <link rel="stylesheet" href="./views/css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="app-header"></div>
+
+      <main id="main-content" class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Panel Académico</h1>
+            <p class="page-subtitle">
+              Resumen general de programas, aprendices, instructores, cursos, matrículas y calificaciones.
+            </p>
+          </div>
+          <div class="page-actions">
+            <span id="server-status" class="badge badge-neutral">Verificando API...</span>
+            <button type="button" id="btn-refresh" class="btn btn-secondary">Actualizar</button>
+          </div>
+        </div>
+
+        <section aria-label="Indicadores generales">
+          <div id="kpi-grid" class="kpi-grid"></div>
+        </section>
+
+        <section class="dashboard-grid" aria-label="Resumen operativo">
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Matrículas recientes</h2>
+              <a href="./views/matriculas.html" class="btn btn-ghost btn-sm">Ver todas</a>
+            </div>
+            <div id="recent-matriculas"></div>
+          </article>
+
+          <article class="card">
+            <div class="card-header">
+              <h2 class="card-title">Promedio por curso y aprendiz</h2>
+              <a href="./views/calificaciones.html" class="btn btn-ghost btn-sm">Ir a notas</a>
+            </div>
+            <div id="grade-summary" class="card-body"></div>
+          </article>
+        </section>
+      </main>
+
+      <div id="app-footer"></div>
+    </div>
+
+    <script type="module" src="./controllers/dashboard.js"></script>
+  </body>
+</html>

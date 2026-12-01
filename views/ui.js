@@ -1,0 +1,425 @@
+import { escapeHtml } from '../models/utils.js';
+
+const NAV_ITEMS = [
+  { key: 'dashboard', label: 'Inicio', rootHref: './index.html', viewHref: '../index.html' },
+  { key: 'programas', label: 'Programas', rootHref: './views/programas.html', viewHref: './programas.html' },
+  { key: 'aprendices', label: 'Aprendices', rootHref: './views/aprendices.html', viewHref: './aprendices.html' },
+  { key: 'instructores', label: 'Instructores', rootHref: './views/instructores.html', viewHref: './instructores.html' },
+  { key: 'cursos', label: 'Cursos', rootHref: './views/cursos.html', viewHref: './cursos.html' },
+  { key: 'matriculas', label: 'Matrículas', rootHref: './views/matriculas.html', viewHref: './matriculas.html' },
+  { key: 'calificaciones', label: 'Calificaciones', rootHref: './views/calificaciones.html', viewHref: './calificaciones.html' },
+];
+
+/**
+ * Inicializa la barra de navegación y el pie de página comunes para mantener consistencia MVC.
+ */
+export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) {
+  const headerSlot = document.getElementById('app-header');
+  const footerSlot = document.getElementById('app-footer');
+
+  if (headerSlot) {
+    const linksHtml = NAV_ITEMS.map((item) => {
+      const href = isRoot ? item.rootHref : item.viewHref;
+      const isCurrent = item.key === activePage;
+      return `
+        <li>
+          <a
+            href="${href}"
+            class="nav-link"
+            ${isCurrent ? 'aria-current="page"' : ''}
+          >${escapeHtml(item.label)}</a>
+        </li>
+      `;
+    }).join('');
+
+    const homeHref = isRoot ? './index.html' : '../index.html';
+
+    headerSlot.innerHTML = `
+      <a class="skip-link" href="#main-content">Ir al contenido principal</a>
+      <header class="topbar">
+        <div class="topbar-wrap">
+          <div class="topbar-inner">
+            <a href="${homeHref}" class="brand">
+              <span class="brand-mark" aria-hidden="true">GA</span>
+              <span>Gestión Académica</span>
+            </a>
+            <button
+              type="button"
+              class="nav-toggle"
+              aria-expanded="false"
+              aria-controls="primary-nav"
+              aria-label="Abrir menú de navegación"
+            >Menú</button>
+          </div>
+          <nav aria-label="Navegación principal">
+            <ul id="primary-nav" class="nav-list">
+              ${linksHtml}
+            </ul>
+          </nav>
+        </div>
+      </header>
+    `;
+
+    const toggle = headerSlot.querySelector('.nav-toggle');
+    const navList = headerSlot.querySelector('#primary-nav');
+    if (toggle && navList) {
+      toggle.addEventListener('click', () => {
+        const expanded = toggle.getAttribute('aria-expanded') === 'true';
+        toggle.setAttribute('aria-expanded', String(!expanded));
+        navList.classList.toggle('is-open', !expanded);
+      });
+    }
+  }
+
+  if (footerSlot) {
+    footerSlot.innerHTML = `
+      <footer class="app-footer">
+        Sistema de Gestión Académica · Arquitectura MVC · json-server + JS Modular
+      </footer>
+    `;
+  }
+}
+
+export function badge(text, variant = 'neutral') {
+  return `<span class="badge badge-${variant}">${escapeHtml(text)}</span>`;
+}
+
+function getToastContainer() {
+  let container = document.getElementById('toast-container');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'toast-container';
+    container.className = 'toast-container';
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-atomic', 'false');
+    document.body.appendChild(container);
+  }
+  return container;
+}
+
+export function toast(message, type = 'info', durationMs = 3800) {
+  const container = getToastContainer();
+  const item = document.createElement('div');
+  item.className = `toast toast--${type}`;
+  item.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  item.innerHTML = `
+    <span>${escapeHtml(message)}</span>
+    <button type="button" class="toast-close" aria-label="Cerrar notificación">&times;</button>
+  `;
+
+  const remove = () => {
+    item.remove();
+  };
+
+  item.querySelector('.toast-close')?.addEventListener('click', remove);
+  container.appendChild(item);
+
+  if (durationMs > 0) {
+    setTimeout(remove, durationMs);
+  }
+}
+
+export function loadingState(container, rows = 5) {
+  const skeletonRows = Array.from({ length: rows })
+    .map(() => '<div class="skeleton-row"></div>')
+    .join('');
+
+  container.innerHTML = `
+    <div class="skeleton-list" aria-busy="true" aria-label="Cargando datos">
+      ${skeletonRows}
+    </div>
+  `;
+}
+
+export function emptyState(container, title, message = '') {
+  container.innerHTML = `
+    <div class="state-box" role="status">
+      <p class="state-title">${escapeHtml(title)}</p>
+      ${message ? `<p class="state-desc">${escapeHtml(message)}</p>` : ''}
+    </div>
+  `;
+}
+
+export function errorState(container, message, onRetry = null) {
+  container.innerHTML = `
+    <div class="state-box" role="alert">
+      <p class="state-title">No fue posible cargar la información</p>
+      <p class="state-desc">${escapeHtml(message)}</p>
+      ${
+        onRetry
+          ? '<button type="button" class="btn btn-secondary" data-retry>Reintentar</button>'
+          : ''
+      }
+    </div>
+  `;
+
+  if (onRetry) {
+    container.querySelector('[data-retry]')?.addEventListener('click', onRetry);
+  }
+}
+
+/**
+ * Renderiza una tabla HTML accesible con ordenamiento y botones de acción.
+ */
+export function renderTable(
+  container,
+  columns,
+  rows,
+  actions = [],
+  { sortKey = null, sortDir = 'asc', onSort = null, emptyMessage = 'No hay registros que coincidan con los criterios actuales.' } = {}
+) {
+  if (!rows.length) {
+    emptyState(container, 'Sin resultados', emptyMessage);
+    return;
+  }
+
+  const headHtml = columns
+    .map((col) => {
+      if (!col.sortable || !onSort) {
+        return `<th scope="col">${escapeHtml(col.label)}</th>`;
+      }
+      const isSorted = sortKey === col.key;
+      const ariaSort = isSorted ? (sortDir === 'asc' ? 'ascending' : 'descending') : 'none';
+      const arrow = isSorted ? (sortDir === 'asc' ? '↑' : '↓') : '↕';
+      return `
+        <th scope="col" aria-sort="${ariaSort}">
+          <button type="button" class="sort-btn" data-sort-key="${escapeHtml(col.key)}">
+            <span>${escapeHtml(col.label)}</span>
+            <span aria-hidden="true">${arrow}</span>
+          </button>
+        </th>
+      `;
+    })
+    .join('');
+
+  const hasActions = actions.length > 0;
+  const bodyHtml = rows
+    .map((row) => {
+      const cells = columns
+        .map((col) => {
+          const content = col.render ? col.render(row) : escapeHtml(row[col.key] ?? '—');
+          const cls = col.numeric ? ' class="num-cell"' : '';
+          return `<td${cls}>${content}</td>`;
+        })
+        .join('');
+
+      const actionsCell = hasActions
+        ? `<td>
+            <div class="table-actions">
+              ${actions
+                .map(
+                  (act, idx) => `
+                  <button
+                    type="button"
+                    class="btn ${act.className ?? 'btn-ghost'}"
+                    data-action-idx="${idx}"
+                    data-row-id="${escapeHtml(row.id)}"
+                  >${escapeHtml(act.label)}</button>
+                `
+                )
+                .join('')}
+            </div>
+          </td>`
+        : '';
+
+      return `<tr>${cells}${actionsCell}</tr>`;
+    })
+    .join('');
+
+  container.innerHTML = `
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            ${headHtml}
+            ${hasActions ? '<th scope="col">Acciones</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>${bodyHtml}</tbody>
+      </table>
+    </div>
+  `;
+
+  if (onSort) {
+    container.querySelectorAll('[data-sort-key]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        onSort(btn.getAttribute('data-sort-key'));
+      });
+    });
+  }
+
+  if (hasActions) {
+    container.querySelectorAll('[data-action-idx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const idx = Number(btn.getAttribute('data-action-idx'));
+        const rowId = btn.getAttribute('data-row-id');
+        const row = rows.find((item) => String(item.id) === String(rowId));
+        if (row && actions[idx]?.onClick) {
+          actions[idx].onClick(row);
+        }
+      });
+    });
+  }
+}
+
+/**
+ * Muestra los errores de validación junto a cada campo [name] dentro de un formulario.
+ */
+function applyFormErrors(form, errors = {}) {
+  form.querySelectorAll('.is-invalid').forEach((el) => {
+    el.classList.remove('is-invalid');
+    el.removeAttribute('aria-invalid');
+  });
+  form.querySelectorAll('.field-error').forEach((el) => el.remove());
+
+  let firstInvalid = null;
+  for (const [fieldName, message] of Object.entries(errors)) {
+    const input = form.querySelector(`[name="${CSS.escape(fieldName)}"]`);
+    if (!input) continue;
+    input.classList.add('is-invalid');
+    input.setAttribute('aria-invalid', 'true');
+    const errorEl = document.createElement('p');
+    errorEl.className = 'field-error';
+    errorEl.textContent = message;
+    input.closest('.form-field')?.appendChild(errorEl);
+    if (!firstInvalid) firstInvalid = input;
+  }
+
+  firstInvalid?.focus();
+}
+
+/**
+ * Abre un modal accesible con formulario y validación integrada.
+ */
+export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }) {
+  const previousActive = document.activeElement;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
+
+  const titleId = `modal-title-${Date.now()}`;
+  backdrop.innerHTML = `
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="${titleId}">
+      <div class="modal-header">
+        <h2 id="${titleId}" class="modal-title">${escapeHtml(title)}</h2>
+        <button type="button" class="btn btn-ghost" data-close-modal aria-label="Cerrar">&times;</button>
+      </div>
+      <form novalidate>
+        <div class="modal-body">
+          ${formHtml}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary" data-submit-modal>${escapeHtml(submitLabel)}</button>
+        </div>
+      </form>
+    </div>
+  `;
+
+  document.body.appendChild(backdrop);
+
+  const form = backdrop.querySelector('form');
+  const submitBtn = backdrop.querySelector('[data-submit-modal]');
+  const firstInput = form.querySelector('input, select, textarea');
+  firstInput?.focus();
+
+  const close = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    backdrop.remove();
+    if (previousActive instanceof HTMLElement) {
+      previousActive.focus();
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') close();
+  };
+
+  document.addEventListener('keydown', onKeyDown);
+  backdrop.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', close);
+  });
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const formData = new FormData(form);
+    const setErrors = (errors) => applyFormErrors(form, errors);
+    setErrors({});
+
+    submitBtn.disabled = true;
+    const originalText = submitBtn.textContent;
+    submitBtn.textContent = 'Guardando...';
+
+    try {
+      await onSubmit(formData, setErrors, close, form);
+    } finally {
+      if (document.body.contains(backdrop)) {
+        submitBtn.disabled = false;
+        submitBtn.textContent = originalText;
+      }
+    }
+  });
+}
+
+/**
+ * Modal de confirmación antes de operaciones destructivas.
+ */
+export function confirmDialog({
+  title = 'Confirmar acción',
+  message = '¿Deseas continuar?',
+  confirmLabel = 'Eliminar',
+  danger = true,
+} = {}) {
+  return new Promise((resolve) => {
+    const previousActive = document.activeElement;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
+    const titleId = `confirm-title-${Date.now()}`;
+
+    backdrop.innerHTML = `
+      <div class="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${titleId}">
+        <div class="modal-header">
+          <h2 id="${titleId}" class="modal-title">${escapeHtml(title)}</h2>
+          <button type="button" class="btn btn-ghost" data-cancel aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin: 0; color: var(--text-muted);">${escapeHtml(message)}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-cancel>Cancelar</button>
+          <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm>
+            ${escapeHtml(confirmLabel)}
+          </button>
+        </div>
+      </div>
+    `;
+
+    document.body.appendChild(backdrop);
+
+    const cleanup = (result) => {
+      document.removeEventListener('keydown', onKeyDown);
+      backdrop.remove();
+      if (previousActive instanceof HTMLElement) {
+        previousActive.focus();
+      }
+      resolve(result);
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') cleanup(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    backdrop.querySelector('[data-confirm]')?.addEventListener('click', () => cleanup(true));
+    backdrop.querySelectorAll('[data-cancel]').forEach((btn) => {
+      btn.addEventListener('click', () => cleanup(false));
+    });
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) cleanup(false);
+    });
+
+    backdrop.querySelector('[data-cancel]')?.focus();
+  });
+}

@@ -1,0 +1,38 @@
+[
+  {
+    "id": 1,
+    "documento": "79123456",
+    "nombres": "Diego Fernando",
+    "apellidos": "Vargas Mendoza",
+    "correo": "diego.vargas@institucion.edu.co",
+    "especialidad": "Desarrollo Web y APIs",
+    "estado": true
+  },
+  {
+    "id": 2,
+    "documento": "52987654",
+    "nombres": "Paula Andrea",
+    "apellidos": "Suárez Moreno",
+    "correo": "paula.suarez@institucion.edu.co",
+    "especialidad": "Bases de Datos",
+    "estado": true
+  },
+  {
+    "id": 3,
+    "documento": "80456123",
+    "nombres": "Julián Esteban",
+    "apellidos": "Torres Pardo",
+    "correo": "julian.torres@institucion.edu.co",
+    "especialidad": "Infraestructura y Redes",
+    "estado": true
+  },
+  {
+    "id": 4,
+    "documento": "43654987",
+    "nombres": "Mónica Marcela",
+    "apellidos": "Cárdenas León",
+    "correo": "monica.cardenas@institucion.edu.co",
+    "especialidad": "Calidad de Software",
+    "estado": false
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "aprendizId": 1,
+    "cursoId": 1,
+    "fechaMatricula": "2026-08-10",
+    "estado": "Matriculado"
+  },
+  {
+    "id": 2,
+    "aprendizId": 1,
+    "cursoId": 2,
+    "fechaMatricula": "2026-08-12",
+    "estado": "Matriculado"
+  },
+  {
+    "id": 3,
+    "aprendizId": 2,
+    "cursoId": 1,
+    "fechaMatricula": "2026-08-11",
+    "estado": "Matriculado"
+  },
+  {
+    "id": 4,
+    "aprendizId": 3,
+    "cursoId": 3,
+    "fechaMatricula": "2026-09-02",
+    "estado": "Matriculado"
+  },
+  {
+    "id": 5,
+    "aprendizId": 4,
+    "cursoId": 2,
+    "fechaMatricula": "2026-08-15",
+    "estado": "Retirado"
+  },
+  {
+    "id": 6,
+    "aprendizId": 5,
+    "cursoId": 3,
+    "fechaMatricula": "2026-09-05",
+    "estado": "Matriculado"
+  }
+]

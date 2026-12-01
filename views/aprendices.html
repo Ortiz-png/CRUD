@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Aprendices · Gestión Académica</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="app-header"></div>
+
+      <main id="main-content" class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Aprendices</h1>
+            <p class="page-subtitle">Registro y seguimiento de aprendices con validación de datos personales.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="btn-export" class="btn btn-secondary">Exportar CSV</button>
+            <button type="button" id="btn-create" class="btn btn-primary">+ Nuevo aprendiz</button>
+          </div>
+        </div>
+
+        <section class="card">
+          <div class="toolbar">
+            <div class="toolbar-field toolbar-field--search">
+              <label for="filter-search" class="toolbar-label">Buscar</label>
+              <input
+                id="filter-search"
+                type="search"
+                class="input"
+                placeholder="Documento, nombre o correo..."
+              />
+            </div>
+            <div class="toolbar-field">
+              <label for="filter-ciudad" class="toolbar-label">Ciudad</label>
+              <select id="filter-ciudad" class="select">
+                <option value="">Todas</option>
+              </select>
+            </div>
+            <div class="toolbar-field">
+              <label for="filter-estado" class="toolbar-label">Estado</label>
+              <select id="filter-estado" class="select">
+                <option value="">Todos</option>
+                <option value="Activo">Activo</option>
+                <option value="Inactivo">Inactivo</option>
+              </select>
+            </div>
+            <span id="records-count" class="toolbar-meta">0 registros</span>
+          </div>
+
+          <div id="table-container"></div>
+        </section>
+      </main>
+
+      <div id="app-footer"></div>
+    </div>
+
+    <script type="module" src="../controllers/aprendices.js"></script>
+  </body>
+</html>

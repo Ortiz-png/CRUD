@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Calificaciones · Gestión Académica</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <div id="app-header"></div>
+
+      <main id="main-content" class="main-content">
+        <div class="page-header">
+          <div>
+            <h1 class="page-title">Calificaciones</h1>
+            <p class="page-subtitle">Registro de notas (0.0 – 5.0) sobre matrículas activas y promedios por aprendiz.</p>
+          </div>
+          <div class="page-actions">
+            <button type="button" id="btn-export" class="btn btn-secondary">Exportar CSV</button>
+            <button type="button" id="btn-create" class="btn btn-primary">+ Nueva calificación</button>
+          </div>
+        </div>
+
+        <div class="section-stack">
+          <section class="card">
+            <div class="toolbar">
+              <div class="toolbar-field toolbar-field--search">
+                <label for="filter-search" class="toolbar-label">Buscar</label>
+                <input
+                  id="filter-search"
+                  type="search"
+                  class="input"
+                  placeholder="Aprendiz, curso u observación..."
+                />
+              </div>
+              <div class="toolbar-field">
+                <label for="filter-matricula" class="toolbar-label">Matrícula (Aprendiz — Curso)</label>
+                <select id="filter-matricula" class="select">
+                  <option value="">Todas</option>
+                </select>
+              </div>
+              <span id="records-count" class="toolbar-meta">0 registros</span>
+            </div>
+
+            <div id="table-container"></div>
+          </section>
+
+          <section class="card">
+            <div class="card-header">
+              <h2 class="card-title">Promedios agrupados por matrícula (Aprendiz / Curso)</h2>
+            </div>
+            <div id="grouped-container"></div>
+          </section>
+        </div>
+      </main>
+
+      <div id="app-footer"></div>
+    </div>
+
+    <script type="module" src="../controllers/calificaciones.js"></script>
+  </body>
+</html>

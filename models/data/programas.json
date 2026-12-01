@@ -1,0 +1,34 @@
+[
+  {
+    "id": 1,
+    "nombre": "Análisis y Desarrollo de Software",
+    "codigo": "ADSO-2281",
+    "nivel": "Tecnólogo",
+    "duracion": 27,
+    "estado": true
+  },
+  {
+    "id": 2,
+    "nombre": "Programación de Software",
+    "codigo": "PROG-2331",
+    "nivel": "Técnico",
+    "duracion": 15,
+    "estado": true
+  },
+  {
+    "id": 3,
+    "nombre": "Gestión de Redes de Datos",
+    "codigo": "GRD-2282",
+    "nivel": "Tecnólogo",
+    "duracion": 24,
+    "estado": true
+  },
+  {
+    "id": 4,
+    "nombre": "Sistemas Teleinformáticos",
+    "codigo": "SIST-2172",
+    "nivel": "Técnico",
+    "duracion": 12,
+    "estado": false
+  }
+]

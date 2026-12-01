@@ -1,0 +1,57 @@
+[
+  {
+    "id": 1,
+    "documento": "1001234567",
+    "nombres": "Laura Sofía",
+    "apellidos": "Martínez Gómez",
+    "correo": "laura.martinez@correo.edu.co",
+    "telefono": "3004567890",
+    "fechaNacimiento": "2003-04-12",
+    "ciudad": "Bogotá",
+    "estado": "Activo"
+  },
+  {
+    "id": 2,
+    "documento": "1002345678",
+    "nombres": "Carlos Andrés",
+    "apellidos": "Pérez Rojas",
+    "correo": "carlos.perez@correo.edu.co",
+    "telefono": "3115678901",
+    "fechaNacimiento": "2001-09-25",
+    "ciudad": "Medellín",
+    "estado": "Activo"
+  },
+  {
+    "id": 3,
+    "documento": "1003456789",
+    "nombres": "Valentina",
+    "apellidos": "López Castro",
+    "correo": "valentina.lopez@correo.edu.co",
+    "telefono": "3206789012",
+    "fechaNacimiento": "2004-01-18",
+    "ciudad": "Cali",
+    "estado": "Activo"
+  },
+  {
+    "id": 4,
+    "documento": "1004567890",
+    "nombres": "Mateo",
+    "apellidos": "Hernández Díaz",
+    "correo": "mateo.hernandez@correo.edu.co",
+    "telefono": "3157890123",
+    "fechaNacimiento": "2000-11-03",
+    "ciudad": "Bogotá",
+    "estado": "Inactivo"
+  },
+  {
+    "id": 5,
+    "documento": "1005678901",
+    "nombres": "Camila",
+    "apellidos": "Ramírez Silva",
+    "correo": "camila.ramirez@correo.edu.co",
+    "telefono": "3018901234",
+    "fechaNacimiento": "2002-07-29",
+    "ciudad": "Medellín",
+    "estado": "Activo"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "id": 1,
+    "nombre": "JavaScript Moderno y DOM",
+    "descripcion": "Fundamentos de ES6+, módulos, asincronía y consumo de APIs REST.",
+    "horas": 80,
+    "instructorId": 1,
+    "estado": "Disponible"
+  },
+  {
+    "id": 2,
+    "nombre": "Modelado y Consultas SQL",
+    "descripcion": "Diseño relacional, normalización y consultas avanzadas.",
+    "horas": 60,
+    "instructorId": 2,
+    "estado": "Disponible"
+  },
+  {
+    "id": 3,
+    "nombre": "Arquitectura Frontend con HTML y CSS",
+    "descripcion": "Maquetación semántica, Flexbox, Grid y accesibilidad web.",
+    "horas": 50,
+    "instructorId": 1,
+    "estado": "Disponible"
+  },
+  {
+    "id": 4,
+    "nombre": "Fundamentos de Redes TCP/IP",
+    "descripcion": "Direccionamiento IP, subredes y configuración básica de enlaces.",
+    "horas": 64,
+    "instructorId": 3,
+    "estado": "No disponible"
+  },
+  {
+    "id": 5,
+    "nombre": "Pruebas Funcionales y QA",
+    "descripcion": "Diseño de casos de prueba, reportes de defectos y automatización básica.",
+    "horas": 40,
+    "instructorId": 4,
+    "estado": "No disponible"
+  }
+]

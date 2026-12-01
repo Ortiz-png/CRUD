@@ -1,1 +1,81 @@
-# json
+# Aplicativo de Gestión Académica (`json-server` + JS/HTML · MVC)
+
+Aplicación web para la gestión académica con operaciones **CRUD completas**, validaciones de negocio, resolución de relaciones y exportación a CSV sobre las 6 entidades del sistema: `programas`, `aprendices`, `instructores`, `cursos`, `matriculas` y `calificaciones`.
+
+---
+
+## Arquitectura (Modelo - Vista - Controlador)
+
+```text
+.
+├── index.html                  # Vista principal (Dashboard) en la raíz
+├── package.json                # Dependencias y scripts de ejecución
+├── README.md
+├── models/                     # Capa Modelo: datos, API, validaciones y relaciones
+│   ├── db.json                 # Base de datos observada por json-server
+│   ├── data/                   # Respaldo/semillas separadas por entidad
+│   │   ├── programas.json
+│   │   ├── aprendices.json
+│   │   ├── instructores.json
+│   │   ├── cursos.json
+│   │   ├── matriculas.json
+│   │   └── calificaciones.json
+│   ├── config.js               # URL base de la API
+│   ├── api.js                  # Cliente HTTP genérico (fetch)
+│   ├── utils.js                # Helpers de fechas, ordenamiento, escape HTML y CSV
+│   ├── validators.js           # Reglas de validación y negocio centralizadas
+│   └── relations.js            # Resolución de IDs a nombres y control de integridad
+├── views/                      # Capa Vista: páginas HTML, CSS y componentes UI
+│   ├── css/
+│   │   └── styles.css
+│   ├── ui.js                   # Shell común, tablas, modales, confirmaciones y toasts
+│   ├── programas.html
+│   ├── aprendices.html
+│   ├── instructores.html
+│   ├── cursos.html
+│   ├── matriculas.html
+│   └── calificaciones.html
+└── controllers/                # Capa Controlador: conecta vistas con modelos
+    ├── dashboard.js
+    ├── programas.js
+    ├── aprendices.js
+    ├── instructores.js
+    ├── cursos.js
+    ├── matriculas.js
+    └── calificaciones.js
+```
+
+---
+
+## Requisitos y ejecución
+
+1. **Instalar dependencias:**
+   ```bash
+   npm install
+   ```
+
+2. **Iniciar el aplicativo (API + Frontend estático desde la raíz):**
+   ```bash
+   npm start
+   ```
+   Esto ejecuta `json-server models/db.json --port 3000 --static .` y deja disponible:
+   - **Frontend:** `http://localhost:3000/`
+   - **REST API:** `http://localhost:3000/programas`, `/aprendices`, `/instructores`, `/cursos`, `/matriculas`, `/calificaciones`
+
+3. *(Opcional)* Si prefieres servir el frontend por separado (por ejemplo con Live Server), puedes iniciar solo la API con:
+   ```bash
+   npm run api
+   ```
+
+---
+
+## Funcionalidades implementadas
+
+* **Dashboard (`index.html`):** indicadores por entidad, estado de conexión con la API, matrículas recientes y promedios por aprendiz/curso.
+* **Programas:** CRUD, búsqueda por nombre/código, filtros por nivel y estado, ordenamiento y exportación CSV.
+* **Aprendices:** CRUD, validación de documento numérico único, correo válido, teléfono de 10 dígitos y fecha no futura; filtros por ciudad y estado.
+* **Instructores:** CRUD, validación de documento único y consulta inversa de cursos asignados (`GET /cursos?instructorId=...`).
+* **Cursos:** CRUD con selector dinámico de instructores y validación de intensidad horaria (`> 0`).
+* **Matrículas:** CRUD con selectores dependientes de aprendiz y curso, prevención de duplicidad activa y validación de estados (`Activo` y `Disponible`).
+* **Calificaciones:** CRUD restringido a matrículas en estado `Matriculado`, notas entre `0.0` y `5.0` (hasta un decimal), más tabla de promedios agrupados por matrícula.
+* **Integridad referencial:** bloquea la eliminación de instructores, aprendices, cursos o matrículas que tengan registros dependientes asociados.

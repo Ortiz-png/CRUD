@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "matriculaId": 1,
+    "nota": 4.5,
+    "observacion": "Excelente manejo de fetch y promesas.",
+    "fecha": "2026-09-20"
+  },
+  {
+    "id": 2,
+    "matriculaId": 1,
+    "nota": 4.8,
+    "observacion": "Proyecto práctico completo y bien modularizado.",
+    "fecha": "2026-10-15"
+  },
+  {
+    "id": 3,
+    "matriculaId": 2,
+    "nota": 4,
+    "observacion": "Buen diseño de tablas y llaves foráneas.",
+    "fecha": "2026-10-05"
+  },
+  {
+    "id": 4,
+    "matriculaId": 3,
+    "nota": 3.6,
+    "observacion": "Cumple con los ejercicios; reforzar manejo de errores.",
+    "fecha": "2026-09-22"
+  },
+  {
+    "id": 5,
+    "matriculaId": 4,
+    "nota": 4.7,
+    "observacion": "Maquetación responsiva limpia y ordenada.",
+    "fecha": "2026-10-18"
+  },
+  {
+    "id": 6,
+    "matriculaId": 6,
+    "nota": 3.9,
+    "observacion": "Buen uso de Grid; mejorar contraste en formularios.",
+    "fecha": "2026-10-20"
+  }
+]
