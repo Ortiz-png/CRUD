@@ -32,7 +32,6 @@ const btnCreate = document.getElementById('btn-create');
 const btnTest404 = document.getElementById('btn-test-404');
 
 const columns = [
-  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   {
     key: 'nombres',
     label: 'Nombre completo',
@@ -40,6 +39,7 @@ const columns = [
     render: (r) => escapeHtml(getFullName(r)),
     exportValue: (r) => getFullName(r),
   },
+  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   { key: 'correo', label: 'Correo', sortable: true },
   { key: 'telefono', label: 'Teléfono', numeric: true },
   {
@@ -137,6 +137,14 @@ function buildFormHtml(item = null) {
   return `
     <div class="row g-3">
       <div class="col-md-6">
+        <label class="form-label small" for="apr-nombres">Nombres <span class="text-danger">*</span></label>
+        <input id="apr-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-apellidos">Apellidos <span class="text-danger">*</span></label>
+        <input id="apr-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      </div>
+      <div class="col-md-6">
         <label class="form-label small" for="apr-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
         <input id="apr-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
@@ -146,14 +154,6 @@ function buildFormHtml(item = null) {
           <option value="Activo" ${(item?.estado ?? 'Activo') === 'Activo' ? 'selected' : ''}>Activo</option>
           <option value="Inactivo" ${item?.estado === 'Inactivo' ? 'selected' : ''}>Inactivo</option>
         </select>
-      </div>
-      <div class="col-md-6">
-        <label class="form-label small" for="apr-nombres">Nombres <span class="text-danger">*</span></label>
-        <input id="apr-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
-      </div>
-      <div class="col-md-6">
-        <label class="form-label small" for="apr-apellidos">Apellidos <span class="text-danger">*</span></label>
-        <input id="apr-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
       <div class="col-12">
         <label class="form-label small" for="apr-programa">Programa <span class="text-danger">*</span></label>

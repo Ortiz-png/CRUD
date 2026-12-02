@@ -29,13 +29,13 @@ const countLabel = document.getElementById('records-count');
 const btnCreate = document.getElementById('btn-create');
 
 const columns = [
-  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   {
     key: 'nombres',
     label: 'Nombre completo',
     sortable: true,
     render: (r) => escapeHtml(getFullName(r)),
   },
+  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   { key: 'correo', label: 'Correo', sortable: true },
   { key: 'especialidad', label: 'Especialidad', sortable: true },
   {
@@ -113,6 +113,14 @@ function buildFormHtml(item = null) {
   return `
     <div class="row g-3">
       <div class="col-md-6">
+        <label class="form-label small" for="inst-nombres">Nombres <span class="text-danger">*</span></label>
+        <input id="inst-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-apellidos">Apellidos <span class="text-danger">*</span></label>
+        <input id="inst-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      </div>
+      <div class="col-md-6">
         <label class="form-label small" for="inst-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
         <input id="inst-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
@@ -122,14 +130,6 @@ function buildFormHtml(item = null) {
           <option value="true" ${isActive ? 'selected' : ''}>Activo</option>
           <option value="false" ${!isActive ? 'selected' : ''}>Inactivo</option>
         </select>
-      </div>
-      <div class="col-md-6">
-        <label class="form-label small" for="inst-nombres">Nombres <span class="text-danger">*</span></label>
-        <input id="inst-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
-      </div>
-      <div class="col-md-6">
-        <label class="form-label small" for="inst-apellidos">Apellidos <span class="text-danger">*</span></label>
-        <input id="inst-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
       <div class="col-12">
         <label class="form-label small" for="inst-correo">Correo electrónico <span class="text-danger">*</span></label>
