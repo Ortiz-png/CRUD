@@ -1,4 +1,4 @@
-import { api } from '../models/api.js';
+﻿import { api } from '../models/api.js';
 import {
   groupCalificacionesByMatricula,
   resolveCalificaciones,
@@ -66,7 +66,7 @@ function renderKpis(data) {
       href: './views/cursos.html',
       label: 'Cursos',
       icon: 'bi-easel',
-      tint: 'bg-warning-subtle text-warning-emphasis',
+      tint: 'bg-warning-subtle text-info-emphasis',
       value: cursos.length,
       meta: `${availableCursos} disponibles`,
     },
