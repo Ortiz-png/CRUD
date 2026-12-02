@@ -155,10 +155,10 @@ function openFormModal(item = null) {
       try {
         if (isEditing) {
           await api.patch('programas', item.id, payload);
-          toast('Programa actualizado correctamente.', 'success');
+          toast(`Programa actualizado correctamente (HTTP ${api.getLastStatus()} OK).`, 'success');
         } else {
           await api.create('programas', payload);
-          toast('Programa creado correctamente.', 'success');
+          toast(`Programa creado correctamente (HTTP ${api.getLastStatus()} Created).`, 'success');
         }
         close();
         await loadData();
@@ -192,7 +192,7 @@ async function handleDelete(item) {
     if (!confirmed) return;
 
     await api.remove('programas', item.id);
-    toast('Programa eliminado.', 'success');
+    toast(`Programa eliminado (HTTP ${api.getLastStatus()} OK).`, 'success');
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
