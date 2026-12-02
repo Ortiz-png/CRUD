@@ -1,8 +1,12 @@
 import { getTodayLocalISO, normalizeId } from './utils.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const DIGITS_REGEX = /^\d+$/;
+const CODE_REGEX = /^[A-Za-z0-9_-]{3,20}$/;
+const DOC_REGEX = /^\d{6,12}$/;
+const NAME_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,60}$/;
+const CITY_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s.-]{2,60}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const MIN_BIRTH_DATE = '1920-01-01';
 
 function isBlank(value) {
   return String(value ?? '').trim().length === 0;
@@ -17,30 +21,34 @@ function buildResult(errors) {
 
 export function validatePrograma(data, existingProgramas = [], editingId = null) {
   const errors = {};
+  const nombre = String(data.nombre ?? '').trim();
   const codigo = String(data.codigo ?? '').trim();
 
-  if (isBlank(data.nombre)) {
-    errors.nombre = 'El nombre del programa es obligatorio.';
+  if (nombre.length < 3 || nombre.length > 100) {
+    errors.nombre = 'El nombre debe tener entre 3 y 100 caracteres.';
   }
-  if (isBlank(codigo)) {
-    errors.codigo = 'El código es obligatorio.';
-  } else {
-    const duplicatedCode = existingProgramas.some(
+
+  if (!CODE_REGEX.test(codigo)) {
+    errors.codigo = 'El código debe tener entre 3 y 20 caracteres (solo letras, números, - o _).';
+  } else if (
+    existingProgramas.some(
       (p) =>
         String(p.codigo ?? '').trim().toLowerCase() === codigo.toLowerCase() &&
         normalizeId(p.id) !== normalizeId(editingId)
-    );
-    if (duplicatedCode) {
-      errors.codigo = 'Ya existe un programa registrado con este código.';
-    }
+    )
+  ) {
+    errors.codigo = 'Ya existe un programa registrado con este código.';
   }
+
   if (!['Tecnólogo', 'Técnico'].includes(data.nivel)) {
     errors.nivel = 'Selecciona un nivel válido (Tecnólogo o Técnico).';
   }
+
   const duracion = Number(data.duracion);
-  if (!Number.isInteger(duracion) || duracion <= 0) {
-    errors.duracion = 'La duración debe ser un número entero mayor a 0 meses.';
+  if (!Number.isInteger(duracion) || duracion < 1 || duracion > 60) {
+    errors.duracion = 'La duración debe ser un número entero entre 1 y 60 meses.';
   }
+
   if (typeof data.estado !== 'boolean') {
     errors.estado = 'El estado es obligatorio.';
   }
@@ -57,8 +65,8 @@ export function validateAprendiz(
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
-  if (isBlank(doc) || !DIGITS_REGEX.test(doc)) {
-    errors.documento = 'El documento es obligatorio y debe contener solo números.';
+  if (!DOC_REGEX.test(doc)) {
+    errors.documento = 'El documento debe tener entre 6 y 12 dígitos numéricos.';
   } else if (
     existingAprendices.some(
       (a) =>
@@ -69,12 +77,18 @@ export function validateAprendiz(
     errors.documento = 'Este documento ya se encuentra registrado.';
   }
 
-  if (isBlank(data.nombres)) errors.nombres = 'Los nombres son obligatorios.';
-  if (isBlank(data.apellidos)) errors.apellidos = 'Los apellidos son obligatorios.';
+  const nombres = String(data.nombres ?? '').trim();
+  const apellidos = String(data.apellidos ?? '').trim();
+  if (!NAME_REGEX.test(nombres)) {
+    errors.nombres = 'Los nombres deben tener entre 2 y 60 letras.';
+  }
+  if (!NAME_REGEX.test(apellidos)) {
+    errors.apellidos = 'Los apellidos deben tener entre 2 y 60 letras.';
+  }
 
   const correo = String(data.correo ?? '').trim();
-  if (!EMAIL_REGEX.test(correo)) {
-    errors.correo = 'Ingresa un correo electrónico válido.';
+  if (correo.length > 100 || !EMAIL_REGEX.test(correo)) {
+    errors.correo = 'Ingresa un correo válido (máximo 100 caracteres).';
   } else if (
     existingAprendices.some(
       (a) =>
@@ -86,18 +100,21 @@ export function validateAprendiz(
   }
 
   const telefono = String(data.telefono ?? '').trim();
-  if (!/^\d{10}$/.test(telefono)) {
-    errors.telefono = 'El teléfono debe tener exactamente 10 dígitos numéricos.';
+  if (!/^\d{10}$/.test(telefono) || /^0+$/.test(telefono)) {
+    errors.telefono = 'El teléfono debe tener 10 dígitos numéricos válidos.';
   }
 
   const fechaNac = String(data.fechaNacimiento ?? '').trim();
   if (!DATE_REGEX.test(fechaNac)) {
     errors.fechaNacimiento = 'La fecha de nacimiento es obligatoria.';
-  } else if (fechaNac > getTodayLocalISO()) {
-    errors.fechaNacimiento = 'La fecha de nacimiento no puede ser futura.';
+  } else if (fechaNac < MIN_BIRTH_DATE || fechaNac > getTodayLocalISO()) {
+    errors.fechaNacimiento = `La fecha debe estar entre ${MIN_BIRTH_DATE} y hoy.`;
   }
 
-  if (isBlank(data.ciudad)) errors.ciudad = 'La ciudad es obligatoria.';
+  const ciudad = String(data.ciudad ?? '').trim();
+  if (!CITY_REGEX.test(ciudad)) {
+    errors.ciudad = 'La ciudad debe tener entre 2 y 60 caracteres válidos.';
+  }
 
   if (isBlank(data.programaId)) {
     errors.programaId = 'Selecciona un programa de formación.';
@@ -119,8 +136,8 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
-  if (isBlank(doc) || !DIGITS_REGEX.test(doc)) {
-    errors.documento = 'El documento es obligatorio y debe contener solo números.';
+  if (!DOC_REGEX.test(doc)) {
+    errors.documento = 'El documento debe tener entre 6 y 12 dígitos numéricos.';
   } else if (
     existingInstructores.some(
       (i) =>
@@ -131,12 +148,18 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
     errors.documento = 'Este documento ya se encuentra registrado.';
   }
 
-  if (isBlank(data.nombres)) errors.nombres = 'Los nombres son obligatorios.';
-  if (isBlank(data.apellidos)) errors.apellidos = 'Los apellidos son obligatorios.';
+  const nombres = String(data.nombres ?? '').trim();
+  const apellidos = String(data.apellidos ?? '').trim();
+  if (!NAME_REGEX.test(nombres)) {
+    errors.nombres = 'Los nombres deben tener entre 2 y 60 letras.';
+  }
+  if (!NAME_REGEX.test(apellidos)) {
+    errors.apellidos = 'Los apellidos deben tener entre 2 y 60 letras.';
+  }
 
   const correo = String(data.correo ?? '').trim();
-  if (!EMAIL_REGEX.test(correo)) {
-    errors.correo = 'Ingresa un correo electrónico válido.';
+  if (correo.length > 100 || !EMAIL_REGEX.test(correo)) {
+    errors.correo = 'Ingresa un correo válido (máximo 100 caracteres).';
   } else if (
     existingInstructores.some(
       (i) =>
@@ -147,8 +170,9 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
     errors.correo = 'Este correo ya se encuentra registrado.';
   }
 
-  if (isBlank(data.especialidad)) {
-    errors.especialidad = 'La especialidad es obligatoria.';
+  const esp = String(data.especialidad ?? '').trim();
+  if (esp.length < 3 || esp.length > 80) {
+    errors.especialidad = 'La especialidad debe tener entre 3 y 80 caracteres.';
   }
   if (typeof data.estado !== 'boolean') {
     errors.estado = 'El estado es obligatorio.';

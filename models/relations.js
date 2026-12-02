@@ -48,5 +48,14 @@ export function getDeleteBlockReason(entity, id, collections = {}) {
     }
   }
 
+  if (entity === 'instructores') {
+    const count = (collections.cursos ?? []).filter(
+      (c) => normalizeId(c.instructorId) === targetId
+    ).length;
+    if (count > 0) {
+      return `No se puede eliminar el instructor porque tiene ${count} curso(s) asignado(s).`;
+    }
+  }
+
   return null;
 }

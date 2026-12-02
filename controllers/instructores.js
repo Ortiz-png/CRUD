@@ -1,5 +1,5 @@
 import { api } from '../models/api.js';
-import { getFullName } from '../models/relations.js';
+import { getDeleteBlockReason, getFullName } from '../models/relations.js';
 import { escapeHtml, sortRows } from '../models/utils.js';
 import { validateInstructor } from '../models/validators.js';
 import {
@@ -113,8 +113,8 @@ function buildFormHtml(item = null) {
   return `
     <div class="row g-3">
       <div class="col-md-6">
-        <label class="form-label small" for="inst-doc">Documento <span class="text-danger">*</span></label>
-        <input id="inst-doc" name="documento" inputmode="numeric" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+        <label class="form-label small" for="inst-doc">Documento (6–12 dígitos) <span class="text-danger">*</span></label>
+        <input id="inst-doc" name="documento" inputmode="numeric" maxlength="12" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="inst-estado">Estado <span class="text-danger">*</span></label>
@@ -125,19 +125,19 @@ function buildFormHtml(item = null) {
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="inst-nombres">Nombres <span class="text-danger">*</span></label>
-        <input id="inst-nombres" name="nombres" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
+        <input id="inst-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="inst-apellidos">Apellidos <span class="text-danger">*</span></label>
-        <input id="inst-apellidos" name="apellidos" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
+        <input id="inst-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
       <div class="col-12">
         <label class="form-label small" for="inst-correo">Correo electrónico <span class="text-danger">*</span></label>
-        <input id="inst-correo" name="correo" type="email" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
+        <input id="inst-correo" name="correo" type="email" maxlength="100" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
       </div>
       <div class="col-12">
         <label class="form-label small" for="inst-esp">Especialidad <span class="text-danger">*</span></label>
-        <input id="inst-esp" name="especialidad" class="form-control form-control-sm" value="${escapeHtml(item?.especialidad ?? '')}" required />
+        <input id="inst-esp" name="especialidad" maxlength="80" class="form-control form-control-sm" value="${escapeHtml(item?.especialidad ?? '')}" required />
       </div>
     </div>
   `;
@@ -182,7 +182,11 @@ function openFormModal(item = null) {
   });
 }
 
+let isBusy = false;
+
 async function handleToggleEstado(item) {
+  if (isBusy) return;
+  isBusy = true;
   const nextEstado = !item.estado;
   try {
     await api.patch('instructores', item.id, { estado: nextEstado });
@@ -190,22 +194,35 @@ async function handleToggleEstado(item) {
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
+  } finally {
+    isBusy = false;
   }
 }
 
 async function handleDelete(item) {
-  const confirmed = await confirmDialog({
-    title: 'Eliminar instructor',
-    message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
-  });
-  if (!confirmed) return;
-
+  if (isBusy) return;
+  isBusy = true;
   try {
+    const freshCursos = await api.getAll('cursos');
+    const blockReason = getDeleteBlockReason('instructores', item.id, { cursos: freshCursos });
+    if (blockReason) {
+      toast(blockReason, 'warning', 5000);
+      return;
+    }
+
+    const confirmed = await confirmDialog({
+      title: 'Eliminar instructor',
+      message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
+    });
+    if (!confirmed) return;
+
     await api.remove('instructores', item.id);
     toast(`Instructor eliminado (HTTP ${api.getLastStatus()} OK).`, 'success');
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
+  } finally {
+    isBusy = false;
   }
 }
 

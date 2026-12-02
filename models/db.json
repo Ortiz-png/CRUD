@@ -28,7 +28,7 @@
       "nombre": "ADSO",
       "codigo": "3407797",
       "nivel": "Tecnólogo",
-      "duracion": 125,
+      "duracion": 1226,
       "estado": true,
       "id": 4
     }
@@ -69,7 +69,17 @@
       "id": 3
     }
   ],
-  "instructores": [],
+  "instructores": [
+    {
+      "documento": "1075328265",
+      "nombres": "Beimar",
+      "apellidos": "patiño",
+      "correo": "beimar@example.com",
+      "especialidad": "autismo",
+      "estado": true,
+      "id": 1
+    }
+  ],
   "cursos": [],
   "matriculas": [],
   "calificaciones": []

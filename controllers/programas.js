@@ -103,11 +103,11 @@ function buildFormHtml(item = null) {
     <div class="row g-3">
       <div class="col-12">
         <label class="form-label small" for="prog-nombre">Nombre <span class="text-danger">*</span></label>
-        <input id="prog-nombre" name="nombre" class="form-control form-control-sm" value="${escapeHtml(item?.nombre ?? '')}" required />
+        <input id="prog-nombre" name="nombre" maxlength="100" class="form-control form-control-sm" value="${escapeHtml(item?.nombre ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="prog-codigo">Código <span class="text-danger">*</span></label>
-        <input id="prog-codigo" name="codigo" class="form-control form-control-sm" value="${escapeHtml(item?.codigo ?? '')}" required />
+        <input id="prog-codigo" name="codigo" maxlength="20" class="form-control form-control-sm" value="${escapeHtml(item?.codigo ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="prog-nivel">Nivel <span class="text-danger">*</span></label>
@@ -117,8 +117,8 @@ function buildFormHtml(item = null) {
         </select>
       </div>
       <div class="col-md-6">
-        <label class="form-label small" for="prog-duracion">Duración (meses) <span class="text-danger">*</span></label>
-        <input id="prog-duracion" name="duracion" type="number" min="1" step="1" class="form-control form-control-sm" value="${escapeHtml(item?.duracion ?? '')}" required />
+        <label class="form-label small" for="prog-duracion">Duración (1–60 meses) <span class="text-danger">*</span></label>
+        <input id="prog-duracion" name="duracion" type="number" min="1" max="60" step="1" class="form-control form-control-sm" value="${escapeHtml(item?.duracion ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="prog-estado">Estado <span class="text-danger">*</span></label>
@@ -169,27 +169,35 @@ function openFormModal(item = null) {
   });
 }
 
+let isBusy = false;
+
 async function handleDelete(item) {
-  const blockReason = getDeleteBlockReason('programas', item.id, {
-    aprendices: state.aprendices,
-  });
-  if (blockReason) {
-    toast(blockReason, 'warning', 5000);
-    return;
-  }
-
-  const confirmed = await confirmDialog({
-    title: 'Eliminar programa',
-    message: `¿Seguro que deseas eliminar el programa "${item.nombre}"?`,
-  });
-  if (!confirmed) return;
-
+  if (isBusy) return;
+  isBusy = true;
   try {
+    const freshAprendices = await api.getAll('aprendices');
+    state.aprendices = freshAprendices;
+    const blockReason = getDeleteBlockReason('programas', item.id, {
+      aprendices: freshAprendices,
+    });
+    if (blockReason) {
+      toast(blockReason, 'warning', 5000);
+      return;
+    }
+
+    const confirmed = await confirmDialog({
+      title: 'Eliminar programa',
+      message: `¿Seguro que deseas eliminar el programa "${item.nombre}"?`,
+    });
+    if (!confirmed) return;
+
     await api.remove('programas', item.id);
     toast('Programa eliminado.', 'success');
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
+  } finally {
+    isBusy = false;
   }
 }
 

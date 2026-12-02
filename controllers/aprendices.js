@@ -137,8 +137,8 @@ function buildFormHtml(item = null) {
   return `
     <div class="row g-3">
       <div class="col-md-6">
-        <label class="form-label small" for="apr-doc">Documento <span class="text-danger">*</span></label>
-        <input id="apr-doc" name="documento" inputmode="numeric" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+        <label class="form-label small" for="apr-doc">Documento (6–12 dígitos) <span class="text-danger">*</span></label>
+        <input id="apr-doc" name="documento" inputmode="numeric" maxlength="12" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="apr-estado">Estado <span class="text-danger">*</span></label>
@@ -149,11 +149,11 @@ function buildFormHtml(item = null) {
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="apr-nombres">Nombres <span class="text-danger">*</span></label>
-        <input id="apr-nombres" name="nombres" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
+        <input id="apr-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="apr-apellidos">Apellidos <span class="text-danger">*</span></label>
-        <input id="apr-apellidos" name="apellidos" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
+        <input id="apr-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
       <div class="col-12">
         <label class="form-label small" for="apr-programa">Programa <span class="text-danger">*</span></label>
@@ -164,7 +164,7 @@ function buildFormHtml(item = null) {
       </div>
       <div class="col-12">
         <label class="form-label small" for="apr-correo">Correo electrónico <span class="text-danger">*</span></label>
-        <input id="apr-correo" name="correo" type="email" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
+        <input id="apr-correo" name="correo" type="email" maxlength="100" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="apr-tel">Teléfono (10 dígitos) <span class="text-danger">*</span></label>
@@ -172,11 +172,11 @@ function buildFormHtml(item = null) {
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="apr-fecha">Fecha de nacimiento <span class="text-danger">*</span></label>
-        <input id="apr-fecha" name="fechaNacimiento" type="date" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
+        <input id="apr-fecha" name="fechaNacimiento" type="date" min="1920-01-01" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
       </div>
       <div class="col-12">
         <label class="form-label small" for="apr-ciudad">Ciudad <span class="text-danger">*</span></label>
-        <input id="apr-ciudad" name="ciudad" class="form-control form-control-sm" value="${escapeHtml(item?.ciudad ?? '')}" required />
+        <input id="apr-ciudad" name="ciudad" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.ciudad ?? '')}" required />
       </div>
     </div>
   `;
@@ -232,7 +232,11 @@ function openFormModal(item = null) {
   });
 }
 
+let isBusy = false;
+
 async function handleToggleEstado(item) {
+  if (isBusy) return;
+  isBusy = true;
   const nextEstado = item.estado === 'Activo' ? 'Inactivo' : 'Activo';
   try {
     await api.patch('aprendices', item.id, { estado: nextEstado });
@@ -241,31 +245,39 @@ async function handleToggleEstado(item) {
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
+  } finally {
+    isBusy = false;
   }
 }
 
 async function handleDelete(item) {
-  const blockReason = getDeleteBlockReason('aprendices', item.id, {
-    matriculas: state.matriculas,
-  });
-  if (blockReason) {
-    toast(blockReason, 'warning', 5000);
-    return;
-  }
-
-  const confirmed = await confirmDialog({
-    title: 'Eliminar aprendiz',
-    message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
-  });
-  if (!confirmed) return;
-
+  if (isBusy) return;
+  isBusy = true;
   try {
+    const freshMatriculas = await api.getAll('matriculas');
+    state.matriculas = freshMatriculas;
+    const blockReason = getDeleteBlockReason('aprendices', item.id, {
+      matriculas: freshMatriculas,
+    });
+    if (blockReason) {
+      toast(blockReason, 'warning', 5000);
+      return;
+    }
+
+    const confirmed = await confirmDialog({
+      title: 'Eliminar aprendiz',
+      message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
+    });
+    if (!confirmed) return;
+
     await api.remove('aprendices', item.id);
     const status = api.getLastStatus();
     toast(`Aprendiz eliminado (HTTP ${status} OK).`, 'success');
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
+  } finally {
+    isBusy = false;
   }
 }
 
