@@ -25,7 +25,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
         <li class="nav-item">
           <a
             href="${href}"
-            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded-2 ${isCurrent ? 'active bg-primary text-white fw-semibold' : 'text-body-secondary sidebar-link'}"
+            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded-2 ${isCurrent ? 'sidebar-link-active fw-semibold' : 'text-body-secondary sidebar-link'}"
             ${isCurrent ? 'aria-current="page"' : ''}
           ><i class="bi ${item.icon}"></i><span>${escapeHtml(item.label)}</span></a>
         </li>
@@ -37,7 +37,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
     headerSlot.innerHTML = `
       <div class="d-lg-none d-flex align-items-center justify-content-between px-3 py-2 border-bottom border-secondary-subtle app-sidebar">
         <a href="${homeHref}" class="navbar-brand fw-semibold d-flex align-items-center gap-2 text-decoration-none text-body">
-          <i class="bi bi-mortarboard-fill text-info"></i>
+          <i class="bi bi-mortarboard-fill text-warning"></i>
           <span>Gestión Académica</span>
         </a>
         <button
@@ -60,13 +60,13 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
       >
         <div class="offcanvas-header border-bottom border-secondary-subtle d-lg-none">
           <h5 class="offcanvas-title fw-semibold">
-            <i class="bi bi-mortarboard-fill text-info me-2"></i>Gestión Académica
+            <i class="bi bi-mortarboard-fill text-warning me-2"></i>Gestión Académica
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Cerrar"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column p-3 h-100">
           <a href="${homeHref}" class="d-none d-lg-flex align-items-center gap-2 px-2 py-2 mb-3 text-decoration-none text-body fw-semibold border-bottom border-secondary-subtle pb-3">
-            <i class="bi bi-mortarboard-fill text-info fs-5"></i>
+            <i class="bi bi-mortarboard-fill text-warning fs-5"></i>
             <span>Gestión Académica</span>
           </a>
           <div class="text-uppercase text-body-secondary small fw-semibold px-2 mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
@@ -81,13 +81,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
   }
 
   if (footerSlot) {
-    footerSlot.innerHTML = `
-      <footer class="border-top border-secondary-subtle py-3 mt-auto app-footer-bar">
-        <div class="container-fluid px-4 text-body-secondary small">
-          Sistema de Gestión Académica · json-server + JS
-        </div>
-      </footer>
-    `;
+    footerSlot.innerHTML = '';
   }
 }
 

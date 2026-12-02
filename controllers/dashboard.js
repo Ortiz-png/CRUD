@@ -1,4 +1,4 @@
-﻿import { api } from '../models/api.js';
+import { api } from '../models/api.js';
 import {
   groupCalificacionesByMatricula,
   resolveCalificaciones,
@@ -32,9 +32,9 @@ function renderKpis(data) {
   const avgNota =
     calificaciones.length > 0
       ? (
-        calificaciones.reduce((acc, item) => acc + Number(item.nota || 0), 0) /
-        calificaciones.length
-      ).toFixed(2)
+          calificaciones.reduce((acc, item) => acc + Number(item.nota || 0), 0) /
+          calificaciones.length
+        ).toFixed(2)
       : '—';
 
   const cards = [
@@ -66,7 +66,7 @@ function renderKpis(data) {
       href: './views/cursos.html',
       label: 'Cursos',
       icon: 'bi-easel',
-      tint: 'bg-warning-subtle text-info-emphasis',
+      tint: 'bg-warning-subtle text-warning-emphasis',
       value: cursos.length,
       meta: `${availableCursos} disponibles`,
     },
@@ -122,8 +122,8 @@ function renderGradeSummary(grouped) {
   gradeSummary.innerHTML = `
     <ul class="list-group list-group-flush">
       ${ordered
-      .map(
-        (g) => `
+        .map(
+          (g) => `
           <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-2">
             <div>
               <div class="fw-semibold small">${escapeHtml(g.aprendizNombre)}</div>
@@ -134,8 +134,8 @@ function renderGradeSummary(grouped) {
             ${badge(g.promedio.toFixed(1), g.promedio >= 3.0 ? 'success' : 'danger')}
           </li>
         `
-      )
-      .join('')}
+        )
+        .join('')}
     </ul>
   `;
 }
