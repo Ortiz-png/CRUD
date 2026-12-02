@@ -2,11 +2,18 @@ import { getTodayLocalISO, normalizeId } from './utils.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_REGEX = /^[A-Za-z0-9_-]{3,20}$/;
-const DOC_REGEX = /^\d{6,12}$/;
+const DOC_REGEX = /^\d{6,11}$/;
+const PHONE_REGEX = /^(?!(\d)\1{9})\d{10}$/;
 const NAME_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,60}$/;
 const CITY_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s.-]{2,60}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
-const MIN_BIRTH_DATE = '1920-01-01';
+const MIN_BIRTH_DATE = '1940-01-01';
+const MIN_AGE_YEARS = 14;
+
+function getMaxBirthDateISO() {
+  const [y, m, d] = getTodayLocalISO().split('-').map(Number);
+  return `${y - MIN_AGE_YEARS}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
 
 function isBlank(value) {
   return String(value ?? '').trim().length === 0;
@@ -45,8 +52,8 @@ export function validatePrograma(data, existingProgramas = [], editingId = null)
   }
 
   const duracion = Number(data.duracion);
-  if (!Number.isInteger(duracion) || duracion < 1 || duracion > 60) {
-    errors.duracion = 'La duración debe ser un número entero entre 1 y 60 meses.';
+  if (!Number.isInteger(duracion) || duracion < 1 || duracion > 36) {
+    errors.duracion = 'La duración debe ser un número entero entre 1 y 36 meses.';
   }
 
   if (typeof data.estado !== 'boolean') {
@@ -66,7 +73,7 @@ export function validateAprendiz(
   const doc = String(data.documento ?? '').trim();
 
   if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'El documento debe tener entre 6 y 12 dígitos numéricos.';
+    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
   } else if (
     existingAprendices.some(
       (a) =>
@@ -100,15 +107,16 @@ export function validateAprendiz(
   }
 
   const telefono = String(data.telefono ?? '').trim();
-  if (!/^\d{10}$/.test(telefono) || /^0+$/.test(telefono)) {
+  if (!PHONE_REGEX.test(telefono)) {
     errors.telefono = 'El teléfono debe tener 10 dígitos numéricos válidos.';
   }
 
   const fechaNac = String(data.fechaNacimiento ?? '').trim();
+  const maxBirthDate = getMaxBirthDateISO();
   if (!DATE_REGEX.test(fechaNac)) {
     errors.fechaNacimiento = 'La fecha de nacimiento es obligatoria.';
-  } else if (fechaNac < MIN_BIRTH_DATE || fechaNac > getTodayLocalISO()) {
-    errors.fechaNacimiento = `La fecha debe estar entre ${MIN_BIRTH_DATE} y hoy.`;
+  } else if (fechaNac < MIN_BIRTH_DATE || fechaNac > maxBirthDate) {
+    errors.fechaNacimiento = `El aprendiz debe tener al menos ${MIN_AGE_YEARS} años (desde ${MIN_BIRTH_DATE}).`;
   }
 
   const ciudad = String(data.ciudad ?? '').trim();
@@ -137,7 +145,7 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   const doc = String(data.documento ?? '').trim();
 
   if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'El documento debe tener entre 6 y 12 dígitos numéricos.';
+    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
   } else if (
     existingInstructores.some(
       (i) =>

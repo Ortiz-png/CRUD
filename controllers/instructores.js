@@ -113,8 +113,8 @@ function buildFormHtml(item = null) {
   return `
     <div class="row g-3">
       <div class="col-md-6">
-        <label class="form-label small" for="inst-doc">Documento (6–12 dígitos) <span class="text-danger">*</span></label>
-        <input id="inst-doc" name="documento" inputmode="numeric" maxlength="12" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+        <label class="form-label small" for="inst-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
+        <input id="inst-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="inst-estado">Estado <span class="text-danger">*</span></label>

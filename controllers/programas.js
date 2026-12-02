@@ -117,8 +117,8 @@ function buildFormHtml(item = null) {
         </select>
       </div>
       <div class="col-md-6">
-        <label class="form-label small" for="prog-duracion">Duración (1–60 meses) <span class="text-danger">*</span></label>
-        <input id="prog-duracion" name="duracion" type="number" min="1" max="60" step="1" class="form-control form-control-sm" value="${escapeHtml(item?.duracion ?? '')}" required />
+        <label class="form-label small" for="prog-duracion">Duración (1–36 meses) <span class="text-danger">*</span></label>
+        <input id="prog-duracion" name="duracion" type="number" min="1" max="36" step="1" class="form-control form-control-sm" value="${escapeHtml(item?.duracion ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="prog-estado">Estado <span class="text-danger">*</span></label>

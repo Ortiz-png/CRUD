@@ -137,8 +137,8 @@ function buildFormHtml(item = null) {
   return `
     <div class="row g-3">
       <div class="col-md-6">
-        <label class="form-label small" for="apr-doc">Documento (6–12 dígitos) <span class="text-danger">*</span></label>
-        <input id="apr-doc" name="documento" inputmode="numeric" maxlength="12" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+        <label class="form-label small" for="apr-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
+        <input id="apr-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="apr-estado">Estado <span class="text-danger">*</span></label>
@@ -172,7 +172,7 @@ function buildFormHtml(item = null) {
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="apr-fecha">Fecha de nacimiento <span class="text-danger">*</span></label>
-        <input id="apr-fecha" name="fechaNacimiento" type="date" min="1920-01-01" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
+        <input id="apr-fecha" name="fechaNacimiento" type="date" min="1940-01-01" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
       </div>
       <div class="col-12">
         <label class="form-label small" for="apr-ciudad">Ciudad <span class="text-danger">*</span></label>
