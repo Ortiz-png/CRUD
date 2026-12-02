@@ -37,7 +37,7 @@ function renderKpis(data) {
         ).toFixed(2)
       : '—';
 
-  const rows = [
+  const items = [
     {
       href: './views/programas.html',
       label: 'Programas',
@@ -50,27 +50,27 @@ function renderKpis(data) {
       label: 'Aprendices',
       total: aprendices.length,
       detail: `${activeAprendices} activo(s)`,
-      ready: false,
+      ready: true,
     },
     {
       href: './views/instructores.html',
       label: 'Instructores',
       total: instructores.length,
-      detail: `${activeInstructores} activo(s)`,
+      detail: 'En desarrollo',
       ready: false,
     },
     {
       href: './views/cursos.html',
       label: 'Cursos',
       total: cursos.length,
-      detail: `${availableCursos} disponible(s)`,
+      detail: 'En desarrollo',
       ready: false,
     },
     {
       href: './views/matriculas.html',
       label: 'Matrículas',
       total: matriculas.length,
-      detail: `${activeMatriculas} matriculado(s)`,
+      detail: 'En desarrollo',
       ready: false,
     },
     {
@@ -82,38 +82,21 @@ function renderKpis(data) {
     },
   ];
 
-  kpiGrid.innerHTML = `
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead>
-          <tr>
-            <th>Módulo</th>
-            <th class="text-end">Registros</th>
-            <th>Resumen</th>
-            <th>Estado</th>
-            <th class="text-end">Acceso</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${rows
-            .map(
-              (r) => `
-              <tr>
-                <td class="fw-semibold">${escapeHtml(r.label)}</td>
-                <td class="num-cell">${escapeHtml(r.total)}</td>
-                <td class="text-body-secondary small">${escapeHtml(r.detail)}</td>
-                <td>${badge(r.ready ? 'Activo' : 'En desarrollo', r.ready ? 'success' : 'neutral')}</td>
-                <td class="text-end">
-                  <a href="${r.href}" class="btn btn-sm btn-outline-secondary">Abrir</a>
-                </td>
-              </tr>
-            `
-            )
-            .join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+  kpiGrid.innerHTML = items
+    .map(
+      (c) => `
+      <div class="col-6 col-md-4 col-xl-2">
+        <a href="${c.href}" class="card app-card h-100 text-decoration-none text-body kpi-link ${c.ready ? 'border-top border-2 border-warning' : ''}">
+          <div class="card-body p-3 d-flex flex-column justify-content-between">
+            <div class="text-body-secondary small mb-2">${escapeHtml(c.label)}</div>
+            <div class="fs-3 fw-bold lh-1 mb-2" style="font-family: 'IBM Plex Mono', monospace;">${escapeHtml(c.total)}</div>
+            <div class="small ${c.ready ? 'text-warning' : 'text-body-secondary'}">${escapeHtml(c.detail)}</div>
+          </div>
+        </a>
+      </div>
+    `
+    )
+    .join('');
 }
 
 function renderGradeSummary(grouped) {

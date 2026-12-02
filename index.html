@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es" data-bs-theme="dark">
   <head>
     <meta charset="UTF-8" />
@@ -18,7 +18,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./views/css/styles.css?v=6" />
+    <link rel="stylesheet" href="./views/css/styles.css?v=7" />
   </head>
   <body class="app-dark-body">
     <div class="d-lg-flex min-vh-100">
@@ -33,32 +33,26 @@
               <button type="button" id="btn-refresh" class="btn btn-outline-secondary btn-sm">
                 <i class="bi bi-arrow-clockwise me-1"></i>Recargar
               </button>
-              <a href="./views/programas.html" class="btn btn-warning btn-sm fw-semibold text-dark">
-                <i class="bi bi-plus-lg me-1"></i>Ir a Programas
-              </a>
             </div>
           </div>
 
-          <div class="row g-4">
-            <div class="col-lg-8">
-              <div class="card app-card mb-4">
-                <div class="card-header bg-transparent border-secondary-subtle py-3 px-3">
-                  <h2 class="h6 mb-0 fw-semibold">Estado por módulo</h2>
-                </div>
-                <div id="kpi-grid" class="card-body p-0"></div>
-              </div>
+          <section aria-label="Resumen de módulos" class="mb-4">
+            <div id="kpi-grid" class="row g-3"></div>
+          </section>
 
-              <div class="card app-card">
+          <section class="row g-4" aria-label="Actividad reciente">
+            <div class="col-lg-7">
+              <div class="card app-card h-100">
                 <div class="card-header bg-transparent border-secondary-subtle d-flex justify-content-between align-items-center py-3 px-3">
-                  <h2 class="h6 mb-0 fw-semibold">Últimas matrículas</h2>
+                  <h2 class="h6 mb-0 fw-semibold">Matrículas recientes</h2>
                   <a href="./views/matriculas.html" class="small text-warning text-decoration-none">Ver módulo</a>
                 </div>
                 <div id="recent-matriculas" class="card-body p-0"></div>
               </div>
             </div>
 
-            <div class="col-lg-4">
-              <div class="card app-card">
+            <div class="col-lg-5">
+              <div class="card app-card h-100">
                 <div class="card-header bg-transparent border-secondary-subtle d-flex justify-content-between align-items-center py-3 px-3">
                   <h2 class="h6 mb-0 fw-semibold">Promedios recientes</h2>
                   <a href="./views/calificaciones.html" class="small text-warning text-decoration-none">Ver notas</a>
@@ -66,7 +60,7 @@
                 <div id="grade-summary" class="card-body px-3 py-2"></div>
               </div>
             </div>
-          </div>
+          </section>
         </main>
 
         <div id="app-footer"></div>
@@ -74,6 +68,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script type="module" src="./controllers/dashboard.js?v=6"></script>
+    <script type="module" src="./controllers/dashboard.js?v=7"></script>
   </body>
 </html>

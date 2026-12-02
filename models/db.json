@@ -1,5 +1,30 @@
 {
-  "programas": [],
+  "programas": [
+    {
+      "nombre": "Santiago Ortiz Claros",
+      "codigo": "3407799",
+      "nivel": "Tecnólogo",
+      "duracion": 12,
+      "estado": true,
+      "id": 1
+    },
+    {
+      "nombre": "Fernando castro",
+      "codigo": "3407799",
+      "nivel": "Técnico",
+      "duracion": 12,
+      "estado": true,
+      "id": 2
+    },
+    {
+      "nombre": "Carlos duran",
+      "codigo": "3555555",
+      "nivel": "Tecnólogo",
+      "duracion": 12,
+      "estado": true,
+      "id": 3
+    }
+  ],
   "aprendices": [],
   "instructores": [],
   "cursos": [],
