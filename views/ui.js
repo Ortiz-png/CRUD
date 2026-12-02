@@ -277,7 +277,7 @@ function applyFormErrors(form, errors = {}) {
     el.classList.remove('is-invalid');
     el.removeAttribute('aria-invalid');
   });
-  form.querySelectorAll('.field-error').forEach((el) => el.remove());
+  form.querySelectorAll('.invalid-feedback').forEach((el) => el.remove());
 
   let firstInvalid = null;
   for (const [fieldName, message] of Object.entries(errors)) {
@@ -285,10 +285,10 @@ function applyFormErrors(form, errors = {}) {
     if (!input) continue;
     input.classList.add('is-invalid');
     input.setAttribute('aria-invalid', 'true');
-    const errorEl = document.createElement('p');
-    errorEl.className = 'field-error';
+    const errorEl = document.createElement('div');
+    errorEl.className = 'invalid-feedback d-block';
     errorEl.textContent = message;
-    input.closest('.form-field')?.appendChild(errorEl);
+    input.parentElement?.appendChild(errorEl);
     if (!firstInvalid) firstInvalid = input;
   }
 

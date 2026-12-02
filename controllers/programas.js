@@ -100,29 +100,29 @@ function render() {
 function buildFormHtml(item = null) {
   const isActive = item ? item.estado : true;
   return `
-    <div class="form-grid form-grid--2">
-      <div class="form-field form-field--full">
-        <label class="form-label" for="prog-nombre">Nombre <span class="required-mark">*</span></label>
-        <input id="prog-nombre" name="nombre" class="input" value="${escapeHtml(item?.nombre ?? '')}" required />
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label small" for="prog-nombre">Nombre <span class="text-danger">*</span></label>
+        <input id="prog-nombre" name="nombre" class="form-control form-control-sm" value="${escapeHtml(item?.nombre ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="prog-codigo">Código <span class="required-mark">*</span></label>
-        <input id="prog-codigo" name="codigo" class="input" value="${escapeHtml(item?.codigo ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="prog-codigo">Código <span class="text-danger">*</span></label>
+        <input id="prog-codigo" name="codigo" class="form-control form-control-sm" value="${escapeHtml(item?.codigo ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="prog-nivel">Nivel <span class="required-mark">*</span></label>
-        <select id="prog-nivel" name="nivel" class="select">
+      <div class="col-md-6">
+        <label class="form-label small" for="prog-nivel">Nivel <span class="text-danger">*</span></label>
+        <select id="prog-nivel" name="nivel" class="form-select form-select-sm">
           <option value="Tecnólogo" ${item?.nivel === 'Tecnólogo' ? 'selected' : ''}>Tecnólogo</option>
           <option value="Técnico" ${item?.nivel === 'Técnico' ? 'selected' : ''}>Técnico</option>
         </select>
       </div>
-      <div class="form-field">
-        <label class="form-label" for="prog-duracion">Duración (meses) <span class="required-mark">*</span></label>
-        <input id="prog-duracion" name="duracion" type="number" min="1" step="1" class="input" value="${escapeHtml(item?.duracion ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="prog-duracion">Duración (meses) <span class="text-danger">*</span></label>
+        <input id="prog-duracion" name="duracion" type="number" min="1" step="1" class="form-control form-control-sm" value="${escapeHtml(item?.duracion ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="prog-estado">Estado <span class="required-mark">*</span></label>
-        <select id="prog-estado" name="estado" class="select">
+      <div class="col-md-6">
+        <label class="form-label small" for="prog-estado">Estado <span class="text-danger">*</span></label>
+        <select id="prog-estado" name="estado" class="form-select form-select-sm">
           <option value="true" ${isActive ? 'selected' : ''}>Activo</option>
           <option value="false" ${!isActive ? 'selected' : ''}>Inactivo</option>
         </select>

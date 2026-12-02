@@ -17,12 +17,20 @@
       "id": 2
     },
     {
-      "nombre": "Carlos duran",
+      "nombre": "Redes",
       "codigo": "3555555",
       "nivel": "Tecnólogo",
       "duracion": 12,
       "estado": true,
       "id": 3
+    },
+    {
+      "nombre": "ADSO",
+      "codigo": "3407797",
+      "nivel": "Tecnólogo",
+      "duracion": 125,
+      "estado": true,
+      "id": 4
     }
   ],
   "aprendices": [
@@ -47,6 +55,18 @@
       "ciudad": "Neiva",
       "estado": "Activo",
       "id": 2
+    },
+    {
+      "documento": "1075328779",
+      "nombres": "samuel",
+      "apellidos": "tamayon",
+      "programaId": 4,
+      "correo": "openclaro2532467@gmail.com",
+      "telefono": "3219627677",
+      "fechaNacimiento": "2000-09-09",
+      "ciudad": "Neiva",
+      "estado": "Inactivo",
+      "id": 3
     }
   ],
   "instructores": [],

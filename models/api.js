@@ -1,4 +1,7 @@
-import { BASE_URL } from './config.js';
+const BASE_URL =
+  typeof window !== 'undefined' && window.location.port === '3000'
+    ? window.location.origin
+    : 'http://localhost:3000';
 
 // Peticiones fetch hacia json-server
 async function request(path, options = {}) {

@@ -133,48 +133,48 @@ function buildFormHtml(item = null) {
     .join('');
 
   return `
-    <div class="form-grid form-grid--2">
-      <div class="form-field">
-        <label class="form-label" for="apr-doc">Documento <span class="required-mark">*</span></label>
-        <input id="apr-doc" name="documento" inputmode="numeric" class="input" value="${escapeHtml(item?.documento ?? '')}" required />
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-doc">Documento <span class="text-danger">*</span></label>
+        <input id="apr-doc" name="documento" inputmode="numeric" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-estado">Estado <span class="required-mark">*</span></label>
-        <select id="apr-estado" name="estado" class="select">
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-estado">Estado <span class="text-danger">*</span></label>
+        <select id="apr-estado" name="estado" class="form-select form-select-sm">
           <option value="Activo" ${(item?.estado ?? 'Activo') === 'Activo' ? 'selected' : ''}>Activo</option>
           <option value="Inactivo" ${item?.estado === 'Inactivo' ? 'selected' : ''}>Inactivo</option>
         </select>
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-nombres">Nombres <span class="required-mark">*</span></label>
-        <input id="apr-nombres" name="nombres" class="input" value="${escapeHtml(item?.nombres ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-nombres">Nombres <span class="text-danger">*</span></label>
+        <input id="apr-nombres" name="nombres" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-apellidos">Apellidos <span class="required-mark">*</span></label>
-        <input id="apr-apellidos" name="apellidos" class="input" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-apellidos">Apellidos <span class="text-danger">*</span></label>
+        <input id="apr-apellidos" name="apellidos" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="apr-programa">Programa <span class="required-mark">*</span></label>
-        <select id="apr-programa" name="programaId" class="select" required>
+      <div class="col-12">
+        <label class="form-label small" for="apr-programa">Programa <span class="text-danger">*</span></label>
+        <select id="apr-programa" name="programaId" class="form-select form-select-sm" required>
           <option value="">Selecciona un programa...</option>
           ${programaOptions}
         </select>
       </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="apr-correo">Correo electrónico <span class="required-mark">*</span></label>
-        <input id="apr-correo" name="correo" type="email" class="input" value="${escapeHtml(item?.correo ?? '')}" required />
+      <div class="col-12">
+        <label class="form-label small" for="apr-correo">Correo electrónico <span class="text-danger">*</span></label>
+        <input id="apr-correo" name="correo" type="email" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-tel">Teléfono (10 dígitos) <span class="required-mark">*</span></label>
-        <input id="apr-tel" name="telefono" inputmode="numeric" maxlength="10" class="input" value="${escapeHtml(item?.telefono ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-tel">Teléfono (10 dígitos) <span class="text-danger">*</span></label>
+        <input id="apr-tel" name="telefono" inputmode="numeric" maxlength="10" class="form-control form-control-sm" value="${escapeHtml(item?.telefono ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-fecha">Fecha de nacimiento <span class="required-mark">*</span></label>
-        <input id="apr-fecha" name="fechaNacimiento" type="date" max="${today}" class="input" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-fecha">Fecha de nacimiento <span class="text-danger">*</span></label>
+        <input id="apr-fecha" name="fechaNacimiento" type="date" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
       </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="apr-ciudad">Ciudad <span class="required-mark">*</span></label>
-        <input id="apr-ciudad" name="ciudad" class="input" value="${escapeHtml(item?.ciudad ?? '')}" required />
+      <div class="col-12">
+        <label class="form-label small" for="apr-ciudad">Ciudad <span class="text-danger">*</span></label>
+        <input id="apr-ciudad" name="ciudad" class="form-control form-control-sm" value="${escapeHtml(item?.ciudad ?? '')}" required />
       </div>
     </div>
   `;
