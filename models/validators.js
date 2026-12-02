@@ -114,3 +114,45 @@ export function validateAprendiz(
 
   return buildResult(errors);
 }
+
+export function validateInstructor(data, existingInstructores = [], editingId = null) {
+  const errors = {};
+  const doc = String(data.documento ?? '').trim();
+
+  if (isBlank(doc) || !DIGITS_REGEX.test(doc)) {
+    errors.documento = 'El documento es obligatorio y debe contener solo números.';
+  } else if (
+    existingInstructores.some(
+      (i) =>
+        String(i.documento).trim() === doc &&
+        normalizeId(i.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.documento = 'Este documento ya se encuentra registrado.';
+  }
+
+  if (isBlank(data.nombres)) errors.nombres = 'Los nombres son obligatorios.';
+  if (isBlank(data.apellidos)) errors.apellidos = 'Los apellidos son obligatorios.';
+
+  const correo = String(data.correo ?? '').trim();
+  if (!EMAIL_REGEX.test(correo)) {
+    errors.correo = 'Ingresa un correo electrónico válido.';
+  } else if (
+    existingInstructores.some(
+      (i) =>
+        String(i.correo ?? '').trim().toLowerCase() === correo.toLowerCase() &&
+        normalizeId(i.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.correo = 'Este correo ya se encuentra registrado.';
+  }
+
+  if (isBlank(data.especialidad)) {
+    errors.especialidad = 'La especialidad es obligatoria.';
+  }
+  if (typeof data.estado !== 'boolean') {
+    errors.estado = 'El estado es obligatorio.';
+  }
+
+  return buildResult(errors);
+}

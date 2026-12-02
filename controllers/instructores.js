@@ -1,0 +1,229 @@
+import { api } from '../models/api.js';
+import { getFullName } from '../models/relations.js';
+import { escapeHtml, sortRows } from '../models/utils.js';
+import { validateInstructor } from '../models/validators.js';
+import {
+  badge,
+  confirmDialog,
+  errorState,
+  initAppShell,
+  loadingState,
+  openModal,
+  renderTable,
+  toast,
+} from '../views/ui.js';
+
+initAppShell({ activePage: 'instructores' });
+
+const state = {
+  items: [],
+  sortKey: 'nombres',
+  sortDir: 'asc',
+};
+
+const tableContainer = document.getElementById('table-container');
+const searchInput = document.getElementById('filter-search');
+const especialidadSelect = document.getElementById('filter-especialidad');
+const estadoSelect = document.getElementById('filter-estado');
+const countLabel = document.getElementById('records-count');
+const btnCreate = document.getElementById('btn-create');
+
+const columns = [
+  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
+  {
+    key: 'nombres',
+    label: 'Nombre completo',
+    sortable: true,
+    render: (r) => escapeHtml(getFullName(r)),
+  },
+  { key: 'correo', label: 'Correo', sortable: true },
+  { key: 'especialidad', label: 'Especialidad', sortable: true },
+  {
+    key: 'estado',
+    label: 'Estado',
+    sortable: true,
+    render: (r) => badge(r.estado ? 'Activo' : 'Inactivo', r.estado ? 'success' : 'danger'),
+  },
+];
+
+function populateEspecialidadFilter() {
+  const current = especialidadSelect.value;
+  const specs = [...new Set(state.items.map((i) => i.especialidad).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'es')
+  );
+  especialidadSelect.innerHTML =
+    '<option value="">Todas</option>' +
+    specs
+      .map(
+        (s) =>
+          `<option value="${escapeHtml(s)}" ${s === current ? 'selected' : ''}>${escapeHtml(s)}</option>`
+      )
+      .join('');
+}
+
+function getFilteredRows() {
+  const query = searchInput.value.trim().toLowerCase();
+  const spec = especialidadSelect.value;
+  const estado = estadoSelect.value;
+
+  const filtered = state.items.filter((item) => {
+    const fullName = getFullName(item).toLowerCase();
+    const matchesQuery =
+      !query ||
+      String(item.documento).toLowerCase().includes(query) ||
+      fullName.includes(query) ||
+      item.correo.toLowerCase().includes(query);
+    const matchesSpec = !spec || item.especialidad === spec;
+    const matchesEstado = estado === '' || String(item.estado) === estado;
+    return matchesQuery && matchesSpec && matchesEstado;
+  });
+
+  return sortRows(filtered, state.sortKey, state.sortDir, (row) =>
+    state.sortKey === 'nombres' ? getFullName(row) : row[state.sortKey]
+  );
+}
+
+function render() {
+  const rows = getFilteredRows();
+  countLabel.textContent = `${rows.length} registro(s)`;
+
+  renderTable(
+    tableContainer,
+    columns,
+    rows,
+    [
+      { label: 'Estado', className: 'btn-sm btn-outline-warning', onClick: (row) => handleToggleEstado(row) },
+      { label: 'Editar', className: 'btn-sm btn-outline-secondary', onClick: (row) => openFormModal(row) },
+      { label: 'Eliminar', className: 'btn-sm btn-outline-danger', onClick: (row) => handleDelete(row) },
+    ],
+    {
+      sortKey: state.sortKey,
+      sortDir: state.sortDir,
+      onSort: (key) => {
+        state.sortDir = state.sortKey === key && state.sortDir === 'asc' ? 'desc' : 'asc';
+        state.sortKey = key;
+        render();
+      },
+    }
+  );
+}
+
+function buildFormHtml(item = null) {
+  const isActive = item ? item.estado : true;
+  return `
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-doc">Documento <span class="text-danger">*</span></label>
+        <input id="inst-doc" name="documento" inputmode="numeric" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-estado">Estado <span class="text-danger">*</span></label>
+        <select id="inst-estado" name="estado" class="form-select form-select-sm">
+          <option value="true" ${isActive ? 'selected' : ''}>Activo</option>
+          <option value="false" ${!isActive ? 'selected' : ''}>Inactivo</option>
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-nombres">Nombres <span class="text-danger">*</span></label>
+        <input id="inst-nombres" name="nombres" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-apellidos">Apellidos <span class="text-danger">*</span></label>
+        <input id="inst-apellidos" name="apellidos" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      </div>
+      <div class="col-12">
+        <label class="form-label small" for="inst-correo">Correo electrónico <span class="text-danger">*</span></label>
+        <input id="inst-correo" name="correo" type="email" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
+      </div>
+      <div class="col-12">
+        <label class="form-label small" for="inst-esp">Especialidad <span class="text-danger">*</span></label>
+        <input id="inst-esp" name="especialidad" class="form-control form-control-sm" value="${escapeHtml(item?.especialidad ?? '')}" required />
+      </div>
+    </div>
+  `;
+}
+
+function openFormModal(item = null) {
+  const isEditing = Boolean(item);
+  openModal({
+    title: isEditing ? 'Editar instructor' : 'Nuevo instructor',
+    formHtml: buildFormHtml(item),
+    submitLabel: isEditing ? 'Actualizar' : 'Crear',
+    onSubmit: async (formData, setErrors, close) => {
+      const payload = {
+        documento: String(formData.get('documento') ?? '').trim(),
+        nombres: String(formData.get('nombres') ?? '').trim(),
+        apellidos: String(formData.get('apellidos') ?? '').trim(),
+        correo: String(formData.get('correo') ?? '').trim(),
+        especialidad: String(formData.get('especialidad') ?? '').trim(),
+        estado: formData.get('estado') === 'true',
+      };
+
+      const { isValid, errors } = validateInstructor(payload, state.items, item?.id ?? null);
+      if (!isValid) {
+        setErrors(errors);
+        return;
+      }
+
+      try {
+        if (isEditing) {
+          await api.patch('instructores', item.id, payload);
+          toast(`Instructor actualizado (HTTP ${api.getLastStatus()} OK).`, 'success');
+        } else {
+          await api.create('instructores', payload);
+          toast(`Instructor creado (HTTP ${api.getLastStatus()} Created).`, 'success');
+        }
+        close();
+        await loadData();
+      } catch (error) {
+        toast(error.message, 'error');
+      }
+    },
+  });
+}
+
+async function handleToggleEstado(item) {
+  const nextEstado = !item.estado;
+  try {
+    await api.patch('instructores', item.id, { estado: nextEstado });
+    toast(`Estado cambiado a ${nextEstado ? 'Activo' : 'Inactivo'} (HTTP ${api.getLastStatus()} OK).`, 'success');
+    await loadData();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+async function handleDelete(item) {
+  const confirmed = await confirmDialog({
+    title: 'Eliminar instructor',
+    message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
+  });
+  if (!confirmed) return;
+
+  try {
+    await api.remove('instructores', item.id);
+    toast(`Instructor eliminado (HTTP ${api.getLastStatus()} OK).`, 'success');
+    await loadData();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
+}
+
+async function loadData() {
+  loadingState(tableContainer);
+  try {
+    state.items = await api.getAll('instructores');
+    populateEspecialidadFilter();
+    render();
+  } catch (error) {
+    errorState(tableContainer, error.message, loadData);
+  }
+}
+
+[searchInput, especialidadSelect, estadoSelect].forEach((el) => {
+  el.addEventListener('input', render);
+  el.addEventListener('change', render);
+});
+
+btnCreate.addEventListener('click', () => openFormModal());
+loadData();

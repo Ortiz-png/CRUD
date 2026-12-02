@@ -18,7 +18,7 @@
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
       rel="stylesheet"
     />
-    <link rel="stylesheet" href="./css/styles.css?v=13" />
+    <link rel="stylesheet" href="./css/styles.css?v=15" />
   </head>
   <body class="app-dark-body">
     <div class="d-lg-flex min-vh-100">
@@ -26,9 +26,54 @@
 
       <div class="flex-grow-1 d-flex flex-column min-w-0">
         <main id="main-content" class="container-fluid px-3 px-md-4 py-4 flex-grow-1">
-          <div class="pb-3 mb-4 border-bottom border-secondary-subtle">
-            <h1 class="h4 fw-semibold mb-0">Instructores</h1>
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 pb-3 mb-4 border-bottom border-secondary-subtle">
+            <div>
+              <h1 class="h4 fw-semibold mb-1">Instructores</h1>
+              <p class="text-body-secondary mb-0 small">
+                Registra y administra los instructores, su especialidad y estado.
+              </p>
+            </div>
+            <button type="button" id="btn-create" class="btn btn-primary btn-sm">
+              <i class="bi bi-plus-lg me-1"></i>Nuevo instructor
+            </button>
           </div>
+
+          <section class="card app-card">
+            <div class="card-body border-bottom border-secondary-subtle">
+              <div class="row g-3 align-items-end">
+                <div class="col-md-5">
+                  <label for="filter-search" class="form-label small text-body-secondary mb-1">Buscar</label>
+                  <input
+                    id="filter-search"
+                    type="search"
+                    class="form-control form-control-sm"
+                    placeholder="Documento, nombre o correo..."
+                  />
+                </div>
+                <div class="col-6 col-md-3">
+                  <label for="filter-especialidad" class="form-label small text-body-secondary mb-1">Especialidad</label>
+                  <select id="filter-especialidad" class="form-select form-select-sm">
+                    <option value="">Todas</option>
+                  </select>
+                </div>
+                <div class="col-6 col-md-2">
+                  <label for="filter-estado" class="form-label small text-body-secondary mb-1">Estado</label>
+                  <select id="filter-estado" class="form-select form-select-sm">
+                    <option value="">Todos</option>
+                    <option value="true">Activo</option>
+                    <option value="false">Inactivo</option>
+                  </select>
+                </div>
+                <div class="col-md-2 text-md-end">
+                  <span id="records-count" class="badge rounded-pill bg-secondary-subtle text-secondary-emphasis">
+                    0 registros
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            <div id="table-container" class="card-body p-0"></div>
+          </section>
         </main>
 
         <div id="app-footer"></div>
@@ -36,9 +81,6 @@
     </div>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script type="module">
-      import { initAppShell } from './ui.js';
-      initAppShell({ activePage: 'instructores' });
-    </script>
+    <script type="module" src="../controllers/instructores.js"></script>
   </body>
 </html>
