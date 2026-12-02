@@ -310,6 +310,7 @@ export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }
       </div>
       <form novalidate>
         <div class="modal-body">
+          <p class="text-body-secondary small mb-3">Los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
           ${formHtml}
         </div>
         <div class="modal-footer">
