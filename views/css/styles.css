@@ -1,18 +1,18 @@
 /*
-   1. TU PALETA Y PLANTILLA (Grafito Académico + Ámbar)
+   1. TU PALETA Y PLANTILLA (Oscuro Azul-Negro)
   */
 :root {
-  --bg: #16181d;
-  --surface: #1e2128;
-  --surface-subtle: #252932;
-  --border: #2e333e;
-  --border-strong: #3d4352;
-  --text: #eceef2;
-  --text-muted: #9ca3af;
-  --accent: #eab308;
+  --bg: #0b1120;
+  --surface: #151e30;
+  --surface-subtle: #1e293b;
+  --border: #233046;
+  --border-strong: #334155;
+  --text: #e2e8f0;
+  --text-muted: #94a3b8;
+  --accent: #38bdf8;
   --danger: #ef4444;
   --success: #22c55e;
-  --info: #eab308;
+  --info: #38bdf8;
 }
 
 .app-dark-body {
@@ -22,7 +22,7 @@
 }
 
 .app-sidebar {
-  background-color: #111317;
+  background-color: #111827;
 }
 
 @media (min-width: 992px) {
@@ -40,14 +40,8 @@
 }
 
 .sidebar-link:hover {
-  background-color: rgba(255, 255, 255, 0.05);
-  color: #ffffff !important;
-}
-
-.sidebar-link-active {
-  background-color: rgba(234, 179, 8, 0.14);
-  color: #fde047 !important;
-  border-left: 3px solid var(--accent);
+  background-color: rgba(255, 255, 255, 0.06);
+  color: #f8fafc !important;
 }
 
 .app-card {
@@ -56,7 +50,7 @@
 }
 
 .app-footer-bar {
-  background-color: #111317;
+  background-color: #0f172a;
 }
 
 .kpi-link {
@@ -65,7 +59,7 @@
 
 .kpi-link:hover {
   transform: translateY(-2px);
-  border-color: var(--accent);
+  border-color: var(--info);
 }
 
 /* 

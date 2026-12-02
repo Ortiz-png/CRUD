@@ -32,65 +32,78 @@ function renderKpis(data) {
   const avgNota =
     calificaciones.length > 0
       ? (
-          calificaciones.reduce((acc, item) => acc + Number(item.nota || 0), 0) /
-          calificaciones.length
-        ).toFixed(2)
+        calificaciones.reduce((acc, item) => acc + Number(item.nota || 0), 0) /
+        calificaciones.length
+      ).toFixed(2)
       : '—';
 
-  const items = [
+  const cards = [
     {
       href: './views/programas.html',
       label: 'Programas',
-      total: programas.length,
-      detail: `${activePrograms} activo(s)`,
-      ready: true,
+      icon: 'bi-journal-bookmark',
+      tint: 'bg-primary-subtle text-primary',
+      value: programas.length,
+      meta: `${activePrograms} activos`,
     },
     {
       href: './views/aprendices.html',
       label: 'Aprendices',
-      total: aprendices.length,
-      detail: `${activeAprendices} activo(s)`,
-      ready: true,
+      icon: 'bi-people',
+      tint: 'bg-success-subtle text-success',
+      value: aprendices.length,
+      meta: `${activeAprendices} activos`,
     },
     {
       href: './views/instructores.html',
       label: 'Instructores',
-      total: instructores.length,
-      detail: 'En desarrollo',
-      ready: false,
+      icon: 'bi-person-badge',
+      tint: 'bg-info-subtle text-info-emphasis',
+      value: instructores.length,
+      meta: `${activeInstructores} activos`,
     },
     {
       href: './views/cursos.html',
       label: 'Cursos',
-      total: cursos.length,
-      detail: 'En desarrollo',
-      ready: false,
+      icon: 'bi-easel',
+      tint: 'bg-warning-subtle text-warning-emphasis',
+      value: cursos.length,
+      meta: `${availableCursos} disponibles`,
     },
     {
       href: './views/matriculas.html',
       label: 'Matrículas',
-      total: matriculas.length,
-      detail: 'En desarrollo',
-      ready: false,
+      icon: 'bi-card-checklist',
+      tint: 'bg-secondary-subtle text-secondary-emphasis',
+      value: matriculas.length,
+      meta: `${activeMatriculas} matriculados`,
     },
     {
       href: './views/calificaciones.html',
       label: 'Calificaciones',
-      total: calificaciones.length,
-      detail: `Promedio ${avgNota}`,
-      ready: false,
+      icon: 'bi-award',
+      tint: 'bg-primary-subtle text-primary',
+      value: calificaciones.length,
+      meta: `Promedio ${avgNota}`,
     },
   ];
 
-  kpiGrid.innerHTML = items
+  kpiGrid.innerHTML = cards
     .map(
       (c) => `
-      <div class="col-6 col-md-4 col-xl-2">
-        <a href="${c.href}" class="card app-card h-100 text-decoration-none text-body kpi-link ${c.ready ? 'border-top border-2 border-warning' : ''}">
-          <div class="card-body p-3 d-flex flex-column justify-content-between">
-            <div class="text-body-secondary small mb-2">${escapeHtml(c.label)}</div>
-            <div class="fs-3 fw-bold lh-1 mb-2" style="font-family: 'IBM Plex Mono', monospace;">${escapeHtml(c.total)}</div>
-            <div class="small ${c.ready ? 'text-warning' : 'text-body-secondary'}">${escapeHtml(c.detail)}</div>
+      <div class="col-sm-6 col-lg-4">
+        <a href="${c.href}" class="card app-card h-100 text-decoration-none text-body kpi-link">
+          <div class="card-body d-flex align-items-center gap-3 p-3">
+            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 48px; height: 48px;">
+              <i class="bi ${c.icon} fs-5"></i>
+            </div>
+            <div class="min-w-0">
+              <div class="text-body-secondary small">${escapeHtml(c.label)}</div>
+              <div class="d-flex align-items-baseline gap-2">
+                <span class="fs-4 fw-bold lh-sm">${escapeHtml(c.value)}</span>
+                <span class="text-body-secondary small">${escapeHtml(c.meta)}</span>
+              </div>
+            </div>
           </div>
         </a>
       </div>
@@ -109,8 +122,8 @@ function renderGradeSummary(grouped) {
   gradeSummary.innerHTML = `
     <ul class="list-group list-group-flush">
       ${ordered
-        .map(
-          (g) => `
+      .map(
+        (g) => `
           <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-2">
             <div>
               <div class="fw-semibold small">${escapeHtml(g.aprendizNombre)}</div>
@@ -121,8 +134,8 @@ function renderGradeSummary(grouped) {
             ${badge(g.promedio.toFixed(1), g.promedio >= 3.0 ? 'success' : 'danger')}
           </li>
         `
-        )
-        .join('')}
+      )
+      .join('')}
     </ul>
   `;
 }
