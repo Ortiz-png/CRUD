@@ -20,14 +20,24 @@ function buildResult(errors) {
   };
 }
 
-export function validatePrograma(data) {
+export function validatePrograma(data, existingProgramas = [], editingId = null) {
   const errors = {};
+  const codigo = String(data.codigo ?? '').trim();
 
   if (isBlank(data.nombre)) {
     errors.nombre = 'El nombre del programa es obligatorio.';
   }
-  if (isBlank(data.codigo)) {
+  if (isBlank(codigo)) {
     errors.codigo = 'El código es obligatorio.';
+  } else {
+    const duplicatedCode = existingProgramas.some(
+      (p) =>
+        String(p.codigo ?? '').trim().toLowerCase() === codigo.toLowerCase() &&
+        normalizeId(p.id) !== normalizeId(editingId)
+    );
+    if (duplicatedCode) {
+      errors.codigo = 'Ya existe un programa registrado con este código.';
+    }
   }
   if (!['Tecnólogo', 'Técnico'].includes(data.nivel)) {
     errors.nivel = 'Selecciona un nivel válido (Tecnólogo o Técnico).';
@@ -56,7 +66,7 @@ export function validateAprendiz(data, existingAprendices = [], editingId = null
         normalizeId(a.id) !== normalizeId(editingId)
     );
     if (duplicated) {
-      errors.documento = 'Ya existe un aprendiz registrado con este documento.';
+      errors.documento = 'Este documento ya se encuentra registrado.';
     }
   }
 
@@ -70,6 +80,15 @@ export function validateAprendiz(data, existingAprendices = [], editingId = null
   const correo = String(data.correo ?? '').trim();
   if (!EMAIL_REGEX.test(correo)) {
     errors.correo = 'Ingresa un correo electrónico válido.';
+  } else {
+    const duplicatedEmail = existingAprendices.some(
+      (a) =>
+        String(a.correo ?? '').trim().toLowerCase() === correo.toLowerCase() &&
+        normalizeId(a.id) !== normalizeId(editingId)
+    );
+    if (duplicatedEmail) {
+      errors.correo = 'Este correo ya se encuentra registrado.';
+    }
   }
 
   const telefono = String(data.telefono ?? '').trim();

@@ -145,7 +145,7 @@ function openFormModal(item = null) {
         estado: formData.get('estado') === 'true',
       };
 
-      const { isValid, errors } = validatePrograma(payload);
+      const { isValid, errors } = validatePrograma(payload, state.items, item?.id ?? null);
       if (!isValid) {
         setErrors(errors);
         return;
