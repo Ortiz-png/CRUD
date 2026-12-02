@@ -3,6 +3,8 @@ const BASE_URL =
     ? window.location.origin
     : 'http://localhost:3000';
 
+let lastStatus = null;
+
 // Peticiones fetch hacia json-server
 async function request(path, options = {}) {
   const { headers: customHeaders, ...restOptions } = options;
@@ -17,13 +19,19 @@ async function request(path, options = {}) {
       },
     });
   } catch (error) {
+    lastStatus = null;
     throw new Error(
       'No se pudo conectar con el servidor. Verifica que json-server esté activo en el puerto 3000.'
     );
   }
 
+  lastStatus = response.status;
+
   if (!response.ok) {
-    throw new Error(`Error del servidor (HTTP ${response.status}).`);
+    const label = response.statusText ? ` ${response.statusText}` : '';
+    const err = new Error(`Error del servidor (HTTP ${response.status}${label}).`);
+    err.status = response.status;
+    throw err;
   }
 
   if (response.status === 204) return null;
@@ -32,6 +40,7 @@ async function request(path, options = {}) {
 }
 
 export const api = {
+  getLastStatus: () => lastStatus,
   getAll: (entity, query = '') => request(`/${entity}${query}`),
   getById: (entity, id) => request(`/${entity}/${encodeURIComponent(id)}`),
   create: (entity, data) =>

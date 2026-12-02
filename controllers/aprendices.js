@@ -29,6 +29,7 @@ const ciudadSelect = document.getElementById('filter-ciudad');
 const estadoSelect = document.getElementById('filter-estado');
 const countLabel = document.getElementById('records-count');
 const btnCreate = document.getElementById('btn-create');
+const btnTest404 = document.getElementById('btn-test-404');
 
 const columns = [
   { key: 'documento', label: 'Documento', sortable: true, numeric: true },
@@ -104,6 +105,7 @@ function render() {
     columns,
     rows,
     [
+      { label: 'Estado', className: 'btn-sm btn-outline-warning', onClick: (row) => handleToggleEstado(row) },
       { label: 'Editar', className: 'btn-sm btn-outline-secondary', onClick: (row) => openFormModal(row) },
       { label: 'Eliminar', className: 'btn-sm btn-outline-danger', onClick: (row) => handleDelete(row) },
     ],
@@ -214,10 +216,12 @@ function openFormModal(item = null) {
       try {
         if (isEditing) {
           await api.patch('aprendices', item.id, payload);
-          toast('Aprendiz actualizado correctamente.', 'success');
+          const status = api.getLastStatus();
+          toast(`Aprendiz actualizado correctamente (HTTP ${status} OK).`, 'success');
         } else {
           await api.create('aprendices', payload);
-          toast('Aprendiz creado correctamente.', 'success');
+          const status = api.getLastStatus();
+          toast(`Aprendiz creado correctamente (HTTP ${status} Created).`, 'success');
         }
         close();
         await loadData();
@@ -226,6 +230,18 @@ function openFormModal(item = null) {
       }
     },
   });
+}
+
+async function handleToggleEstado(item) {
+  const nextEstado = item.estado === 'Activo' ? 'Inactivo' : 'Activo';
+  try {
+    await api.patch('aprendices', item.id, { estado: nextEstado });
+    const status = api.getLastStatus();
+    toast(`Estado cambiado a ${nextEstado} (HTTP ${status} OK).`, 'success');
+    await loadData();
+  } catch (error) {
+    toast(error.message, 'error');
+  }
 }
 
 async function handleDelete(item) {
@@ -245,14 +261,27 @@ async function handleDelete(item) {
 
   try {
     await api.remove('aprendices', item.id);
-    toast('Aprendiz eliminado.', 'success');
+    const status = api.getLastStatus();
+    toast(`Aprendiz eliminado (HTTP ${status} OK).`, 'success');
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
   }
 }
 
-async function loadData() {
+async function handleTest404() {
+  try {
+    await api.getById('aprendices', 'id-inexistente-9999');
+  } catch (error) {
+    if (error.status === 404) {
+      toast('Prueba controlada: recurso no encontrado (HTTP 404 Not Found).', 'warning', 4500);
+      return;
+    }
+    toast(error.message, 'error');
+  }
+}
+
+async function loadData(showStatusToast = false) {
   loadingState(tableContainer);
   try {
     const [aprendices, programas, matriculas] = await Promise.all([
@@ -260,13 +289,17 @@ async function loadData() {
       api.getAll('programas'),
       api.getAll('matriculas'),
     ]);
+    const status = api.getLastStatus();
     state.items = aprendices;
     state.programas = programas;
     state.matriculas = matriculas;
     populateCiudadFilter();
     render();
+    if (showStatusToast && status) {
+      toast(`Consulta completada (HTTP ${status} OK).`, 'info', 2800);
+    }
   } catch (error) {
-    errorState(tableContainer, error.message, loadData);
+    errorState(tableContainer, error.message, () => loadData(true));
   }
 }
 
@@ -276,5 +309,6 @@ async function loadData() {
 });
 
 btnCreate.addEventListener('click', () => openFormModal());
+btnTest404?.addEventListener('click', handleTest404);
 
-loadData();
+loadData(true);
