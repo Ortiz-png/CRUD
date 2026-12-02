@@ -78,18 +78,22 @@ function renderKpis(data) {
   kpiGrid.innerHTML = cards
     .map(
       (c) => `
-      <div class="col-sm-6 col-lg-4">
-        <a href="${c.href}" class="card app-card h-100 text-decoration-none text-body kpi-link">
-          <div class="card-body d-flex align-items-center gap-3 p-3">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 48px; height: 48px;">
-              <i class="bi ${c.icon} fs-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="text-body-secondary small">${escapeHtml(c.label)}</div>
-              <div class="d-flex align-items-baseline gap-2">
-                <span class="fs-4 fw-bold lh-sm">${escapeHtml(c.value)}</span>
-                <span class="text-body-secondary small">${escapeHtml(c.meta)}</span>
+      <div class="col-sm-6 col-lg-4 d-flex">
+        <a href="${c.href}" class="card app-card w-100 h-100 text-decoration-none text-body kpi-link">
+          <div class="card-body d-flex flex-column justify-content-between p-4 gap-3">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fs-5 fw-semibold">${escapeHtml(c.label)}</span>
+              <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 52px; height: 52px;">
+                <i class="bi ${c.icon} fs-4"></i>
               </div>
+            </div>
+            <div>
+              <div class="display-6 fw-bold lh-1 mb-1" style="font-family: 'IBM Plex Mono', monospace;">${escapeHtml(c.value)}</div>
+              <div class="text-body-secondary small">${escapeHtml(c.meta)}</div>
+            </div>
+            <div class="pt-2 border-top border-secondary-subtle d-flex justify-content-between align-items-center small text-body-secondary">
+              <span>Ir al módulo</span>
+              <i class="bi bi-arrow-right"></i>
             </div>
           </div>
         </a>
