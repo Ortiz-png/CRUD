@@ -1,6 +1,6 @@
 import { api } from '../models/api.js';
-import { getDeleteBlockReason, getFullName } from '../models/relations.js';
-import { escapeHtml, exportToCsv, formatDate, getTodayLocalISO, sortRows } from '../models/utils.js';
+import { getDeleteBlockReason, getFullName, resolveAprendices } from '../models/relations.js';
+import { escapeHtml, exportToCsv, formatDate, getTodayLocalISO, normalizeId, sortRows } from '../models/utils.js';
 import { validateAprendiz } from '../models/validators.js';
 import {
   badge,
@@ -17,6 +17,7 @@ initAppShell({ activePage: 'aprendices' });
 
 const state = {
   items: [],
+  programas: [],
   matriculas: [],
   sortKey: 'nombres',
   sortDir: 'asc',
@@ -48,6 +49,7 @@ const columns = [
     render: (r) => escapeHtml(formatDate(r.fechaNacimiento)),
   },
   { key: 'ciudad', label: 'Ciudad', sortable: true },
+  { key: 'programaNombre', label: 'Programa', sortable: true },
   {
     key: 'estado',
     label: 'Estado',
@@ -88,7 +90,8 @@ function getFilteredRows() {
     return matchesQuery && matchesCiudad && matchesEstado;
   });
 
-  return sortRows(filtered, state.sortKey, state.sortDir, (row) =>
+  const resolved = resolveAprendices(filtered, state.programas);
+  return sortRows(resolved, state.sortKey, state.sortDir, (row) =>
     state.sortKey === 'nombres' ? getFullName(row) : row[state.sortKey]
   );
 }
@@ -102,8 +105,8 @@ function render() {
     columns,
     rows,
     [
-      { label: 'Editar', className: 'btn-ghost', onClick: (row) => openFormModal(row) },
-      { label: 'Eliminar', className: 'btn-ghost-danger', onClick: (row) => handleDelete(row) },
+      { label: 'Editar', className: 'btn-sm btn-outline-secondary', onClick: (row) => openFormModal(row) },
+      { label: 'Eliminar', className: 'btn-sm btn-outline-danger', onClick: (row) => handleDelete(row) },
     ],
     {
       sortKey: state.sortKey,
@@ -119,6 +122,17 @@ function render() {
 
 function buildFormHtml(item = null) {
   const today = getTodayLocalISO();
+  const currentProgId = normalizeId(item?.programaId);
+  const availablePrograms = state.programas.filter(
+    (p) => p.estado === true || normalizeId(p.id) === currentProgId
+  );
+  const programaOptions = availablePrograms
+    .map(
+      (p) =>
+        `<option value="${escapeHtml(p.id)}" ${normalizeId(p.id) === currentProgId ? 'selected' : ''}>${escapeHtml(p.nombre)}${p.estado ? '' : ' (Inactivo)'}</option>`
+    )
+    .join('');
+
   return `
     <div class="form-grid form-grid--2">
       <div class="form-field">
@@ -139,6 +153,13 @@ function buildFormHtml(item = null) {
       <div class="form-field">
         <label class="form-label" for="apr-apellidos">Apellidos <span class="required-mark">*</span></label>
         <input id="apr-apellidos" name="apellidos" class="input" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      </div>
+      <div class="form-field form-field--full">
+        <label class="form-label" for="apr-programa">Programa <span class="required-mark">*</span></label>
+        <select id="apr-programa" name="programaId" class="select" required>
+          <option value="">Selecciona un programa...</option>
+          ${programaOptions}
+        </select>
       </div>
       <div class="form-field form-field--full">
         <label class="form-label" for="apr-correo">Correo electrónico <span class="required-mark">*</span></label>
@@ -167,10 +188,12 @@ function openFormModal(item = null) {
     formHtml: buildFormHtml(item),
     submitLabel: isEditing ? 'Actualizar' : 'Crear',
     onSubmit: async (formData, setErrors, close) => {
+      const rawProgId = String(formData.get('programaId') ?? '').trim();
       const payload = {
         documento: String(formData.get('documento') ?? '').trim(),
         nombres: String(formData.get('nombres') ?? '').trim(),
         apellidos: String(formData.get('apellidos') ?? '').trim(),
+        programaId: rawProgId ? (Number(rawProgId) || rawProgId) : '',
         correo: String(formData.get('correo') ?? '').trim(),
         telefono: String(formData.get('telefono') ?? '').trim(),
         fechaNacimiento: String(formData.get('fechaNacimiento') ?? '').trim(),
@@ -178,7 +201,12 @@ function openFormModal(item = null) {
         estado: String(formData.get('estado') ?? ''),
       };
 
-      const { isValid, errors } = validateAprendiz(payload, state.items, item?.id ?? null);
+      const { isValid, errors } = validateAprendiz(
+        payload,
+        state.items,
+        item?.id ?? null,
+        state.programas
+      );
       if (!isValid) {
         setErrors(errors);
         return;
@@ -228,11 +256,13 @@ async function handleDelete(item) {
 async function loadData() {
   loadingState(tableContainer);
   try {
-    const [aprendices, matriculas] = await Promise.all([
+    const [aprendices, programas, matriculas] = await Promise.all([
       api.getAll('aprendices'),
+      api.getAll('programas'),
       api.getAll('matriculas'),
     ]);
     state.items = aprendices;
+    state.programas = programas;
     state.matriculas = matriculas;
     populateCiudadFilter();
     render();

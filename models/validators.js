@@ -53,7 +53,12 @@ export function validatePrograma(data, existingProgramas = [], editingId = null)
   return buildResult(errors);
 }
 
-export function validateAprendiz(data, existingAprendices = [], editingId = null) {
+export function validateAprendiz(
+  data,
+  existingAprendices = [],
+  editingId = null,
+  existingProgramas = []
+) {
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
@@ -105,6 +110,14 @@ export function validateAprendiz(data, existingAprendices = [], editingId = null
 
   if (isBlank(data.ciudad)) {
     errors.ciudad = 'La ciudad es obligatoria.';
+  }
+  if (isBlank(data.programaId)) {
+    errors.programaId = 'Selecciona un programa de formación.';
+  } else if (
+    existingProgramas.length > 0 &&
+    !existingProgramas.some((p) => normalizeId(p.id) === normalizeId(data.programaId))
+  ) {
+    errors.programaId = 'El programa seleccionado no es válido.';
   }
   if (!['Activo', 'Inactivo'].includes(data.estado)) {
     errors.estado = 'Selecciona un estado válido.';

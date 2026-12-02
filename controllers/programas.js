@@ -1,4 +1,5 @@
 import { api } from '../models/api.js';
+import { getDeleteBlockReason } from '../models/relations.js';
 import { escapeHtml, exportToCsv, sortRows } from '../models/utils.js';
 import { validatePrograma } from '../models/validators.js';
 import {
@@ -16,6 +17,7 @@ initAppShell({ activePage: 'programas' });
 
 const state = {
   items: [],
+  aprendices: [],
   sortKey: 'nombre',
   sortDir: 'asc',
 };
@@ -81,8 +83,8 @@ function render() {
     columns,
     rows,
     [
-      { label: 'Editar', className: 'btn-ghost', onClick: (row) => openFormModal(row) },
-      { label: 'Eliminar', className: 'btn-ghost-danger', onClick: (row) => handleDelete(row) },
+      { label: 'Editar', className: 'btn-sm btn-outline-secondary', onClick: (row) => openFormModal(row) },
+      { label: 'Eliminar', className: 'btn-sm btn-outline-danger', onClick: (row) => handleDelete(row) },
     ],
     {
       sortKey: state.sortKey,
@@ -169,6 +171,14 @@ function openFormModal(item = null) {
 }
 
 async function handleDelete(item) {
+  const blockReason = getDeleteBlockReason('programas', item.id, {
+    aprendices: state.aprendices,
+  });
+  if (blockReason) {
+    toast(blockReason, 'warning', 5000);
+    return;
+  }
+
   const confirmed = await confirmDialog({
     title: 'Eliminar programa',
     message: `¿Seguro que deseas eliminar el programa "${item.nombre}"?`,
@@ -187,7 +197,12 @@ async function handleDelete(item) {
 async function loadData() {
   loadingState(tableContainer);
   try {
-    state.items = await api.getAll('programas');
+    const [programas, aprendices] = await Promise.all([
+      api.getAll('programas'),
+      api.getAll('aprendices'),
+    ]);
+    state.items = programas;
+    state.aprendices = aprendices;
     render();
   } catch (error) {
     errorState(tableContainer, error.message, loadData);
