@@ -1,21 +1,22 @@
 import { escapeHtml } from '../models/utils.js';
 
-const ACTIVE_NAV = [
+const NAV_ITEMS = [
   { key: 'dashboard', label: 'Inicio', icon: 'bi-house', rootHref: './index.html', viewHref: '../index.html' },
   { key: 'programas', label: 'Programas', icon: 'bi-journal-bookmark', rootHref: './views/programas.html', viewHref: './programas.html' },
   { key: 'aprendices', label: 'Aprendices', icon: 'bi-people', rootHref: './views/aprendices.html', viewHref: './aprendices.html' },
-];
-
-const UPCOMING_NAV = [
   { key: 'instructores', label: 'Instructores', icon: 'bi-person-badge', rootHref: './views/instructores.html', viewHref: './instructores.html' },
   { key: 'cursos', label: 'Cursos', icon: 'bi-easel', rootHref: './views/cursos.html', viewHref: './cursos.html' },
   { key: 'matriculas', label: 'Matrículas', icon: 'bi-card-checklist', rootHref: './views/matriculas.html', viewHref: './matriculas.html' },
   { key: 'calificaciones', label: 'Calificaciones', icon: 'bi-award', rootHref: './views/calificaciones.html', viewHref: './calificaciones.html' },
 ];
 
-function renderNavItems(items, activePage, isRoot) {
-  return items
-    .map((item) => {
+// Barra lateral y menú móvil común
+export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) {
+  const headerSlot = document.getElementById('app-header');
+  const footerSlot = document.getElementById('app-footer');
+
+  if (headerSlot) {
+    const linksHtml = NAV_ITEMS.map((item) => {
       const href = isRoot ? item.rootHref : item.viewHref;
       const isCurrent = item.key === activePage;
       return `
@@ -27,18 +28,8 @@ function renderNavItems(items, activePage, isRoot) {
           ><i class="bi ${item.icon}"></i><span>${escapeHtml(item.label)}</span></a>
         </li>
       `;
-    })
-    .join('');
-}
+    }).join('');
 
-// Barra lateral y menú móvil común
-export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) {
-  const headerSlot = document.getElementById('app-header');
-  const footerSlot = document.getElementById('app-footer');
-
-  if (headerSlot) {
-    const activeLinks = renderNavItems(ACTIVE_NAV, activePage, isRoot);
-    const upcomingLinks = renderNavItems(UPCOMING_NAV, activePage, isRoot);
     const homeHref = isRoot ? './index.html' : '../index.html';
 
     headerSlot.innerHTML = `
@@ -76,19 +67,11 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
             <i class="bi bi-mortarboard-fill text-warning fs-5"></i>
             <span>Gestión Académica</span>
           </a>
-
           <div class="text-uppercase text-body-secondary small fw-semibold px-2 mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
-            Módulos activos
-          </div>
-          <ul class="nav nav-pills flex-column gap-1 mb-3">
-            ${activeLinks}
-          </ul>
-
-          <div class="text-uppercase text-body-secondary small fw-semibold px-2 mb-2 pt-2 border-top border-secondary-subtle" style="font-size: 0.72rem; letter-spacing: 0.05em;">
-            Próximos módulos
+            Módulos
           </div>
           <ul class="nav nav-pills flex-column gap-1">
-            ${upcomingLinks}
+            ${linksHtml}
           </ul>
         </div>
       </aside>
@@ -109,7 +92,7 @@ export function badge(text, variant = 'neutral') {
     info: 'bg-primary-subtle text-primary-emphasis',
   };
   const cls = bsMap[variant] ?? 'bg-secondary-subtle text-secondary-emphasis';
-  return `<span class="badge rounded-pill ${cls}">${escapeHtml(text)}</span>`;
+  return `<span class="badge rounded-pill ${cls} badge-${variant}">${escapeHtml(text)}</span>`;
 }
 
 function getToastContainer() {
@@ -117,38 +100,33 @@ function getToastContainer() {
   if (!container) {
     container = document.createElement('div');
     container.id = 'toast-container';
-    container.className = 'toast-container position-fixed bottom-0 end-0 p-3';
+    container.className = 'toast-container';
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-atomic', 'false');
     document.body.appendChild(container);
   }
   return container;
 }
 
-export function toast(message, type = 'info', durationMs = 3500) {
+export function toast(message, type = 'info', durationMs = 3800) {
   const container = getToastContainer();
-  const bgMap = {
-    success: 'text-bg-success',
-    error: 'text-bg-danger',
-    warning: 'text-bg-warning',
-    info: 'text-bg-primary',
-  };
-  const el = document.createElement('div');
-  el.className = `toast align-items-center ${bgMap[type] ?? 'text-bg-secondary'} border-0`;
-  el.setAttribute('role', type === 'error' ? 'alert' : 'status');
-  el.innerHTML = `
-    <div class="d-flex">
-      <div class="toast-body">${escapeHtml(message)}</div>
-      <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Cerrar"></button>
-    </div>
+  const item = document.createElement('div');
+  item.className = `toast toast--${type}`;
+  item.setAttribute('role', type === 'error' ? 'alert' : 'status');
+  item.innerHTML = `
+    <span>${escapeHtml(message)}</span>
+    <button type="button" class="toast-close" aria-label="Cerrar notificación">&times;</button>
   `;
-  container.appendChild(el);
 
-  const bsToast = window.bootstrap?.Toast?.getOrCreateInstance(el, { delay: durationMs });
-  if (bsToast) {
-    el.addEventListener('hidden.bs.toast', () => el.remove());
-    bsToast.show();
-  } else if (durationMs > 0) {
-    el.classList.add('show');
-    setTimeout(() => el.remove(), durationMs);
+  const remove = () => {
+    item.remove();
+  };
+
+  item.querySelector('.toast-close')?.addEventListener('click', remove);
+  container.appendChild(item);
+
+  if (durationMs > 0) {
+    setTimeout(remove, durationMs);
   }
 }
 
@@ -180,7 +158,7 @@ export function errorState(container, message, onRetry = null) {
       <p class="state-desc">${escapeHtml(message)}</p>
       ${
         onRetry
-          ? '<button type="button" class="btn btn-outline-secondary btn-sm" data-retry>Reintentar</button>'
+          ? '<button type="button" class="btn btn-secondary" data-retry>Reintentar</button>'
           : ''
       }
     </div>
@@ -242,7 +220,7 @@ export function renderTable(
                   (act, idx) => `
                   <button
                     type="button"
-                    class="btn ${act.className ?? 'btn-sm btn-outline-secondary'}"
+                    class="btn ${act.className ?? 'btn-ghost'}"
                     data-action-idx="${idx}"
                     data-row-id="${escapeHtml(row.id)}"
                   >${escapeHtml(act.label)}</button>
@@ -258,8 +236,8 @@ export function renderTable(
     .join('');
 
   container.innerHTML = `
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
+    <div class="table-responsive table-wrap">
+      <table class="table table-hover align-middle mb-0 data-table">
         <thead>
           <tr>
             ${headHtml}
@@ -317,46 +295,57 @@ function applyFormErrors(form, errors = {}) {
   firstInvalid?.focus();
 }
 
-// Abre el modal de crear o editar con Bootstrap 5
+// Abre el modal de crear o editar
 export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }) {
-  const modalEl = document.createElement('div');
-  modalEl.className = 'modal fade';
-  modalEl.tabIndex = -1;
-  const titleId = `modal-title-${Date.now()}`;
-  modalEl.setAttribute('aria-labelledby', titleId);
+  const previousActive = document.activeElement;
+  const backdrop = document.createElement('div');
+  backdrop.className = 'modal-backdrop';
 
-  modalEl.innerHTML = `
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content app-card">
-        <div class="modal-header border-secondary-subtle">
-          <h2 id="${titleId}" class="modal-title fs-6 fw-semibold">${escapeHtml(title)}</h2>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-        </div>
-        <form novalidate>
-          <div class="modal-body">${formHtml}</div>
-          <div class="modal-footer border-secondary-subtle">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-            <button type="submit" class="btn btn-primary btn-sm" data-submit-modal>${escapeHtml(submitLabel)}</button>
-          </div>
-        </form>
+  const titleId = `modal-title-${Date.now()}`;
+  backdrop.innerHTML = `
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="${titleId}">
+      <div class="modal-header">
+        <h2 id="${titleId}" class="modal-title">${escapeHtml(title)}</h2>
+        <button type="button" class="btn btn-ghost" data-close-modal aria-label="Cerrar">&times;</button>
       </div>
+      <form novalidate>
+        <div class="modal-body">
+          ${formHtml}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary" data-submit-modal>${escapeHtml(submitLabel)}</button>
+        </div>
+      </form>
     </div>
   `;
 
-  document.body.appendChild(modalEl);
-  const bsModal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
-  const form = modalEl.querySelector('form');
-  const submitBtn = modalEl.querySelector('[data-submit-modal]');
+  document.body.appendChild(backdrop);
 
-  modalEl.addEventListener('shown.bs.modal', () => {
-    form.querySelector('input, select, textarea')?.focus();
-  });
-  modalEl.addEventListener('hidden.bs.modal', () => {
-    bsModal.dispose();
-    modalEl.remove();
-  });
+  const form = backdrop.querySelector('form');
+  const submitBtn = backdrop.querySelector('[data-submit-modal]');
+  const firstInput = form.querySelector('input, select, textarea');
+  firstInput?.focus();
 
-  const close = () => bsModal.hide();
+  const close = () => {
+    document.removeEventListener('keydown', onKeyDown);
+    backdrop.remove();
+    if (previousActive instanceof HTMLElement) {
+      previousActive.focus();
+    }
+  };
+
+  const onKeyDown = (e) => {
+    if (e.key === 'Escape') close();
+  };
+
+  document.addEventListener('keydown', onKeyDown);
+  backdrop.querySelectorAll('[data-close-modal]').forEach((btn) => {
+    btn.addEventListener('click', close);
+  });
+  backdrop.addEventListener('click', (e) => {
+    if (e.target === backdrop) close();
+  });
 
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
@@ -371,17 +360,15 @@ export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }
     try {
       await onSubmit(formData, setErrors, close, form);
     } finally {
-      if (document.body.contains(modalEl)) {
+      if (document.body.contains(backdrop)) {
         submitBtn.disabled = false;
         submitBtn.textContent = originalText;
       }
     }
   });
-
-  bsModal.show();
 }
 
-// Modal de confirmación para eliminar con Bootstrap 5
+// Modal de confirmación para eliminar
 export function confirmDialog({
   title = 'Confirmar acción',
   message = '¿Deseas continuar?',
@@ -389,48 +376,53 @@ export function confirmDialog({
   danger = true,
 } = {}) {
   return new Promise((resolve) => {
-    let resolved = false;
-    const modalEl = document.createElement('div');
-    modalEl.className = 'modal fade';
-    modalEl.tabIndex = -1;
+    const previousActive = document.activeElement;
+    const backdrop = document.createElement('div');
+    backdrop.className = 'modal-backdrop';
     const titleId = `confirm-title-${Date.now()}`;
-    modalEl.setAttribute('aria-labelledby', titleId);
 
-    modalEl.innerHTML = `
-      <div class="modal-dialog modal-dialog-centered modal-sm">
-        <div class="modal-content app-card">
-          <div class="modal-header border-secondary-subtle">
-            <h2 id="${titleId}" class="modal-title fs-6 fw-semibold">${escapeHtml(title)}</h2>
-            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
-          </div>
-          <div class="modal-body">
-            <p class="mb-0 small text-body-secondary">${escapeHtml(message)}</p>
-          </div>
-          <div class="modal-footer border-secondary-subtle">
-            <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-dismiss="modal">Cancelar</button>
-            <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'} btn-sm" data-confirm>
-              ${escapeHtml(confirmLabel)}
-            </button>
-          </div>
+    backdrop.innerHTML = `
+      <div class="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${titleId}">
+        <div class="modal-header">
+          <h2 id="${titleId}" class="modal-title">${escapeHtml(title)}</h2>
+          <button type="button" class="btn btn-ghost" data-cancel aria-label="Cerrar">&times;</button>
+        </div>
+        <div class="modal-body">
+          <p style="margin: 0; color: var(--text-muted);">${escapeHtml(message)}</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-cancel>Cancelar</button>
+          <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm>
+            ${escapeHtml(confirmLabel)}
+          </button>
         </div>
       </div>
     `;
 
-    document.body.appendChild(modalEl);
-    const bsModal = window.bootstrap.Modal.getOrCreateInstance(modalEl);
+    document.body.appendChild(backdrop);
 
-    modalEl.querySelector('[data-confirm]')?.addEventListener('click', () => {
-      resolved = true;
-      resolve(true);
-      bsModal.hide();
+    const cleanup = (result) => {
+      document.removeEventListener('keydown', onKeyDown);
+      backdrop.remove();
+      if (previousActive instanceof HTMLElement) {
+        previousActive.focus();
+      }
+      resolve(result);
+    };
+
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') cleanup(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    backdrop.querySelector('[data-confirm]')?.addEventListener('click', () => cleanup(true));
+    backdrop.querySelectorAll('[data-cancel]').forEach((btn) => {
+      btn.addEventListener('click', () => cleanup(false));
+    });
+    backdrop.addEventListener('click', (e) => {
+      if (e.target === backdrop) cleanup(false);
     });
 
-    modalEl.addEventListener('hidden.bs.modal', () => {
-      if (!resolved) resolve(false);
-      bsModal.dispose();
-      modalEl.remove();
-    });
-
-    bsModal.show();
+    backdrop.querySelector('[data-cancel]')?.focus();
   });
 }
