@@ -1,6 +1,6 @@
 import { api } from '../models/api.js';
 import { getDeleteBlockReason } from '../models/relations.js';
-import { escapeHtml, exportToCsv, sortRows } from '../models/utils.js';
+import { escapeHtml, sortRows } from '../models/utils.js';
 import { validatePrograma } from '../models/validators.js';
 import {
   badge,
@@ -28,7 +28,6 @@ const nivelSelect = document.getElementById('filter-nivel');
 const estadoSelect = document.getElementById('filter-estado');
 const countLabel = document.getElementById('records-count');
 const btnCreate = document.getElementById('btn-create');
-const btnExport = document.getElementById('btn-export');
 
 const columns = [
   { key: 'codigo', label: 'Código', sortable: true },
@@ -215,8 +214,5 @@ async function loadData() {
 });
 
 btnCreate.addEventListener('click', () => openFormModal());
-btnExport.addEventListener('click', () => {
-  exportToCsv('programas.csv', columns, getFilteredRows());
-});
 
 loadData();

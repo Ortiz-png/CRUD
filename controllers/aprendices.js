@@ -1,6 +1,6 @@
 import { api } from '../models/api.js';
 import { getDeleteBlockReason, getFullName, resolveAprendices } from '../models/relations.js';
-import { escapeHtml, exportToCsv, formatDate, getTodayLocalISO, normalizeId, sortRows } from '../models/utils.js';
+import { escapeHtml, formatDate, getTodayLocalISO, normalizeId, sortRows } from '../models/utils.js';
 import { validateAprendiz } from '../models/validators.js';
 import {
   badge,
@@ -29,7 +29,6 @@ const ciudadSelect = document.getElementById('filter-ciudad');
 const estadoSelect = document.getElementById('filter-estado');
 const countLabel = document.getElementById('records-count');
 const btnCreate = document.getElementById('btn-create');
-const btnExport = document.getElementById('btn-export');
 
 const columns = [
   { key: 'documento', label: 'Documento', sortable: true, numeric: true },
@@ -277,8 +276,5 @@ async function loadData() {
 });
 
 btnCreate.addEventListener('click', () => openFormModal());
-btnExport.addEventListener('click', () => {
-  exportToCsv('aprendices.csv', columns, getFilteredRows());
-});
 
 loadData();

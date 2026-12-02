@@ -25,7 +25,30 @@
       "id": 3
     }
   ],
-  "aprendices": [],
+  "aprendices": [
+    {
+      "documento": "1075238827",
+      "nombres": "santiago",
+      "apellidos": "ortiz",
+      "correo": "soc2532462@gmail.com",
+      "telefono": "3219626679",
+      "fechaNacimiento": "2007-09-09",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": 1
+    },
+    {
+      "documento": "1075238877",
+      "nombres": "santiago",
+      "apellidos": "ortiz",
+      "correo": "soc2532462@gmail.com",
+      "telefono": "3219626679",
+      "fechaNacimiento": "2007-09-09",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": 2
+    }
+  ],
   "instructores": [],
   "cursos": [],
   "matriculas": [],
