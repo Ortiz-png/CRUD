@@ -106,8 +106,8 @@ function buildFormHtml(item = null) {
         <input id="prog-nombre" name="nombre" maxlength="100" class="form-control form-control-sm" value="${escapeHtml(item?.nombre ?? '')}" required />
       </div>
       <div class="col-md-6">
-        <label class="form-label small" for="prog-codigo">Código <span class="text-danger">*</span></label>
-        <input id="prog-codigo" name="codigo" maxlength="20" class="form-control form-control-sm" value="${escapeHtml(item?.codigo ?? '')}" required />
+        <label class="form-label small" for="prog-codigo">Código (3–12 caracteres) <span class="text-danger">*</span></label>
+        <input id="prog-codigo" name="codigo" maxlength="12" class="form-control form-control-sm" value="${escapeHtml(item?.codigo ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="prog-nivel">Nivel <span class="text-danger">*</span></label>
@@ -117,8 +117,8 @@ function buildFormHtml(item = null) {
         </select>
       </div>
       <div class="col-md-6">
-        <label class="form-label small" for="prog-duracion">Duración (1–36 meses) <span class="text-danger">*</span></label>
-        <input id="prog-duracion" name="duracion" type="number" min="1" max="36" step="1" class="form-control form-control-sm" value="${escapeHtml(item?.duracion ?? '')}" required />
+        <label class="form-label small" for="prog-duracion">Duración (6–36 meses) <span class="text-danger">*</span></label>
+        <input id="prog-duracion" name="duracion" inputmode="numeric" maxlength="2" class="form-control form-control-sm" value="${escapeHtml(item?.duracion ?? '')}" required />
       </div>
       <div class="col-md-6">
         <label class="form-label small" for="prog-estado">Estado <span class="text-danger">*</span></label>

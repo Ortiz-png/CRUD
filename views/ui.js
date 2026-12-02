@@ -156,11 +156,10 @@ export function errorState(container, message, onRetry = null) {
     <div class="state-box" role="alert">
       <p class="state-title">No fue posible cargar la información</p>
       <p class="state-desc">${escapeHtml(message)}</p>
-      ${
-        onRetry
-          ? '<button type="button" class="btn btn-secondary" data-retry>Reintentar</button>'
-          : ''
-      }
+      ${onRetry
+      ? '<button type="button" class="btn btn-secondary" data-retry>Reintentar</button>'
+      : ''
+    }
     </div>
   `;
 
@@ -216,8 +215,8 @@ export function renderTable(
         ? `<td>
             <div class="table-actions">
               ${actions
-                .map(
-                  (act, idx) => `
+          .map(
+            (act, idx) => `
                   <button
                     type="button"
                     class="btn ${act.className ?? 'btn-ghost'}"
@@ -225,8 +224,8 @@ export function renderTable(
                     data-row-id="${escapeHtml(row.id)}"
                   >${escapeHtml(act.label)}</button>
                 `
-                )
-                .join('')}
+          )
+          .join('')}
             </div>
           </td>`
         : '';
@@ -327,6 +326,13 @@ export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }
   const submitBtn = backdrop.querySelector('[data-submit-modal]');
   const firstInput = form.querySelector('input, select, textarea');
   firstInput?.focus();
+
+  form.querySelectorAll('input[inputmode="numeric"]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/\D/g, '');
+      if (input.value !== digits) input.value = digits;
+    });
+  });
 
   const close = () => {
     document.removeEventListener('keydown', onKeyDown);

@@ -1,7 +1,7 @@
 import { getTodayLocalISO, normalizeId } from './utils.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const CODE_REGEX = /^[A-Za-z0-9_-]{3,20}$/;
+const CODE_REGEX = /^[A-Za-z0-9_-]{3,12}$/;
 const DOC_REGEX = /^\d{6,11}$/;
 const PHONE_REGEX = /^(?!(\d)\1{9})\d{10}$/;
 const NAME_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,60}$/;
@@ -36,7 +36,7 @@ export function validatePrograma(data, existingProgramas = [], editingId = null)
   }
 
   if (!CODE_REGEX.test(codigo)) {
-    errors.codigo = 'El código debe tener entre 3 y 20 caracteres (solo letras, números, - o _).';
+    errors.codigo = 'El código debe tener entre 3 y 12 caracteres (solo letras, números, - o _).';
   } else if (
     existingProgramas.some(
       (p) =>
@@ -52,8 +52,8 @@ export function validatePrograma(data, existingProgramas = [], editingId = null)
   }
 
   const duracion = Number(data.duracion);
-  if (!Number.isInteger(duracion) || duracion < 1 || duracion > 36) {
-    errors.duracion = 'La duración debe ser un número entero entre 1 y 36 meses.';
+  if (!Number.isInteger(duracion) || duracion < 6 || duracion > 36) {
+    errors.duracion = 'La duración debe ser un número entero entre 6 y 36 meses.';
   }
 
   if (typeof data.estado !== 'boolean') {
