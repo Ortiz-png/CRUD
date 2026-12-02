@@ -37,79 +37,83 @@ function renderKpis(data) {
         ).toFixed(2)
       : '—';
 
-  const cards = [
+  const rows = [
     {
       href: './views/programas.html',
       label: 'Programas',
-      icon: 'bi-journal-bookmark',
-      tint: 'bg-primary-subtle text-primary',
-      value: programas.length,
-      meta: `${activePrograms} activos`,
+      total: programas.length,
+      detail: `${activePrograms} activo(s)`,
+      ready: true,
     },
     {
       href: './views/aprendices.html',
       label: 'Aprendices',
-      icon: 'bi-people',
-      tint: 'bg-success-subtle text-success',
-      value: aprendices.length,
-      meta: `${activeAprendices} activos`,
+      total: aprendices.length,
+      detail: `${activeAprendices} activo(s)`,
+      ready: false,
     },
     {
       href: './views/instructores.html',
       label: 'Instructores',
-      icon: 'bi-person-badge',
-      tint: 'bg-info-subtle text-info-emphasis',
-      value: instructores.length,
-      meta: `${activeInstructores} activos`,
+      total: instructores.length,
+      detail: `${activeInstructores} activo(s)`,
+      ready: false,
     },
     {
       href: './views/cursos.html',
       label: 'Cursos',
-      icon: 'bi-easel',
-      tint: 'bg-warning-subtle text-warning-emphasis',
-      value: cursos.length,
-      meta: `${availableCursos} disponibles`,
+      total: cursos.length,
+      detail: `${availableCursos} disponible(s)`,
+      ready: false,
     },
     {
       href: './views/matriculas.html',
       label: 'Matrículas',
-      icon: 'bi-card-checklist',
-      tint: 'bg-secondary-subtle text-secondary-emphasis',
-      value: matriculas.length,
-      meta: `${activeMatriculas} matriculados`,
+      total: matriculas.length,
+      detail: `${activeMatriculas} matriculado(s)`,
+      ready: false,
     },
     {
       href: './views/calificaciones.html',
       label: 'Calificaciones',
-      icon: 'bi-award',
-      tint: 'bg-primary-subtle text-primary',
-      value: calificaciones.length,
-      meta: `Promedio ${avgNota}`,
+      total: calificaciones.length,
+      detail: `Promedio ${avgNota}`,
+      ready: false,
     },
   ];
 
-  kpiGrid.innerHTML = cards
-    .map(
-      (c) => `
-      <div class="col-sm-6 col-lg-4">
-        <a href="${c.href}" class="card app-card h-100 text-decoration-none text-body kpi-link">
-          <div class="card-body d-flex align-items-center gap-3 p-3">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 48px; height: 48px;">
-              <i class="bi ${c.icon} fs-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="text-body-secondary small">${escapeHtml(c.label)}</div>
-              <div class="d-flex align-items-baseline gap-2">
-                <span class="fs-4 fw-bold lh-sm">${escapeHtml(c.value)}</span>
-                <span class="text-body-secondary small">${escapeHtml(c.meta)}</span>
-              </div>
-            </div>
-          </div>
-        </a>
-      </div>
-    `
-    )
-    .join('');
+  kpiGrid.innerHTML = `
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Módulo</th>
+            <th class="text-end">Registros</th>
+            <th>Resumen</th>
+            <th>Estado</th>
+            <th class="text-end">Acceso</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${rows
+            .map(
+              (r) => `
+              <tr>
+                <td class="fw-semibold">${escapeHtml(r.label)}</td>
+                <td class="num-cell">${escapeHtml(r.total)}</td>
+                <td class="text-body-secondary small">${escapeHtml(r.detail)}</td>
+                <td>${badge(r.ready ? 'Activo' : 'En desarrollo', r.ready ? 'success' : 'neutral')}</td>
+                <td class="text-end">
+                  <a href="${r.href}" class="btn btn-sm btn-outline-secondary">Abrir</a>
+                </td>
+              </tr>
+            `
+            )
+            .join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
 }
 
 function renderGradeSummary(grouped) {
