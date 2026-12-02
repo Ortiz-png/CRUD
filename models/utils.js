@@ -46,31 +46,3 @@ export function sortRows(rows, key, direction = 'asc', accessor = null) {
     return strA.localeCompare(strB, 'es', { numeric: true }) * dir;
   });
 }
-
-export function exportToCsv(filename, columns, rows) {
-  const escapeCell = (val) => {
-    const str = String(val ?? '').replaceAll('"', '""');
-    return `"${str}"`;
-  };
-
-  const headers = columns.map((col) => escapeCell(col.label)).join(',');
-  const lines = rows.map((row) =>
-    columns
-      .map((col) => {
-        const value = col.exportValue ? col.exportValue(row) : row[col.key];
-        return escapeCell(value);
-      })
-      .join(',')
-  );
-
-  const csvContent = '\uFEFF' + [headers, ...lines].join('\r\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement('a');
-  link.href = url;
-  link.download = filename;
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-  URL.revokeObjectURL(url);
-}
