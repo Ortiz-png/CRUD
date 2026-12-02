@@ -10,9 +10,7 @@ const NAV_ITEMS = [
   { key: 'calificaciones', label: 'Calificaciones', icon: 'bi-award', rootHref: './views/calificaciones.html', viewHref: './calificaciones.html' },
 ];
 
-/**
- * Inicializa la barra de navegación y el pie de página comunes para mantener consistencia MVC.
- */
+// Barra lateral y menú móvil común
 export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) {
   const headerSlot = document.getElementById('app-header');
   const footerSlot = document.getElementById('app-footer');
@@ -171,9 +169,7 @@ export function errorState(container, message, onRetry = null) {
   }
 }
 
-/**
- * Renderiza una tabla HTML accesible con ordenamiento y botones de acción.
- */
+// Dibuja la tabla con ordenamiento y botones de acción
 export function renderTable(
   container,
   columns,
@@ -275,9 +271,7 @@ export function renderTable(
   }
 }
 
-/**
- * Muestra los errores de validación junto a cada campo [name] dentro de un formulario.
- */
+// Pinta los errores debajo de cada campo del modal
 function applyFormErrors(form, errors = {}) {
   form.querySelectorAll('.is-invalid').forEach((el) => {
     el.classList.remove('is-invalid');
@@ -301,9 +295,7 @@ function applyFormErrors(form, errors = {}) {
   firstInvalid?.focus();
 }
 
-/**
- * Abre un modal accesible con formulario y validación integrada.
- */
+// Abre el modal de crear o editar
 export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }) {
   const previousActive = document.activeElement;
   const backdrop = document.createElement('div');
@@ -376,9 +368,7 @@ export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }
   });
 }
 
-/**
- * Modal de confirmación antes de operaciones destructivas.
- */
+// Modal de confirmación para eliminar
 export function confirmDialog({
   title = 'Confirmar acción',
   message = '¿Deseas continuar?',

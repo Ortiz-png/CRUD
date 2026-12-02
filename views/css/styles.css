@@ -1,6 +1,4 @@
-/*
-   1. TU PALETA Y PLANTILLA (Grafito Académico + Ámbar)
-  */
+/* Colores y plantilla */
 :root {
   --bg: #16181d;
   --surface: #1e2128;
@@ -68,9 +66,7 @@
   border-color: var(--accent);
 }
 
-/* 
-   2. TABLAS, ESTADOS Y CARGA (usados por views/ui.js)
-   */
+/* Tablas y estados */
 .sort-btn {
   background: none;
   border: 0;
@@ -123,9 +119,7 @@
   opacity: 0.6;
 }
 
-/*
-   3. MODALES Y FORMULARIOS (usados por openModal en ui.js)
-   */
+/* Modales y formularios */
 .modal-backdrop {
   position: fixed;
   inset: 0;
@@ -224,9 +218,7 @@
   color: var(--danger);
 }
 
-/* 
-   4. NOTIFICACIONES TOAST (usados por toast() en ui.js)
-   */
+/* Notificaciones */
 .toast-container {
   position: fixed;
   right: 1rem;

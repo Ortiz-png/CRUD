@@ -1,6 +1,4 @@
-/**
- * Escapa caracteres HTML para evitar inyección en plantillas.
- */
+// Evita que se interprete HTML al mostrar texto
 export function escapeHtml(value) {
   return String(value ?? '')
     .replaceAll('&', '&amp;')
@@ -10,16 +8,11 @@ export function escapeHtml(value) {
     .replaceAll("'", '&#39;');
 }
 
-/**
- * Normaliza cualquier ID (numérico o string) a string para comparaciones seguras.
- */
 export function normalizeId(id) {
   return String(id ?? '').trim();
 }
 
-/**
- * Retorna la fecha actual en formato local YYYY-MM-DD (sin desfase UTC).
- */
+// Fecha de hoy en formato local YYYY-MM-DD
 export function getTodayLocalISO() {
   const now = new Date();
   const year = now.getFullYear();
@@ -28,9 +21,6 @@ export function getTodayLocalISO() {
   return `${year}-${month}-${day}`;
 }
 
-/**
- * Formatea una fecha YYYY-MM-DD a DD/MM/YYYY legible.
- */
 export function formatDate(isoDate) {
   if (!isoDate || typeof isoDate !== 'string') return '—';
   const parts = isoDate.split('-');
@@ -38,9 +28,6 @@ export function formatDate(isoDate) {
   return `${parts[2]}/${parts[1]}/${parts[0]}`;
 }
 
-/**
- * Ordena filas por un accessor o clave sin mutar el arreglo original.
- */
 export function sortRows(rows, key, direction = 'asc', accessor = null) {
   const dir = direction === 'desc' ? -1 : 1;
   return [...rows].sort((a, b) => {
@@ -60,9 +47,6 @@ export function sortRows(rows, key, direction = 'asc', accessor = null) {
   });
 }
 
-/**
- * Exporta un conjunto de columnas y filas a un archivo CSV descargable.
- */
 export function exportToCsv(filename, columns, rows) {
   const escapeCell = (val) => {
     const str = String(val ?? '').replaceAll('"', '""');

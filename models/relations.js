@@ -1,8 +1,6 @@
 import { normalizeId } from './utils.js';
 
-/**
- * Construye un mapa indexado por ID normalizado (string).
- */
+// Indexa registros por id para cruzarlos rápido
 export function indexById(items = []) {
   const map = new Map();
   for (const item of items) {
@@ -83,9 +81,7 @@ export function resolveCalificaciones(
   });
 }
 
-/**
- * Agrupa calificaciones resueltas por matrícula para calcular promedio por aprendiz/curso.
- */
+// Agrupa notas por matrícula para sacar el promedio
 export function groupCalificacionesByMatricula(resolvedCalificaciones = []) {
   const groups = new Map();
 
@@ -116,9 +112,7 @@ export function groupCalificacionesByMatricula(resolvedCalificaciones = []) {
   return Array.from(groups.values());
 }
 
-/**
- * Verifica si existen registros dependientes antes de eliminar una entidad padre.
- */
+// Bloquea el borrado si hay registros hijos asociados
 export function getDeleteBlockReason(entity, id, collections = {}) {
   const targetId = normalizeId(id);
 

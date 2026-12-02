@@ -1,8 +1,6 @@
 import { BASE_URL } from './config.js';
 
-/**
- * Ejecuta una petición HTTP contra json-server y normaliza errores de red/HTTP.
- */
+// Peticiones fetch hacia json-server
 async function request(path, options = {}) {
   const { headers: customHeaders, ...restOptions } = options;
   let response;
