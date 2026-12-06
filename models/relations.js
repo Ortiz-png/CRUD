@@ -44,6 +44,26 @@ export function resolveCursos(cursos = [], instructores = [], programas = []) {
   });
 }
 
+export function resolveMatriculas(matriculas = [], aprendices = [], cursos = []) {
+  const aprendizMap = indexById(aprendices);
+  const cursoMap = indexById(cursos);
+  return matriculas.map((matricula) => {
+    const aprendiz = matricula.aprendizId
+      ? aprendizMap.get(normalizeId(matricula.aprendizId))
+      : null;
+    const curso = matricula.cursoId
+      ? cursoMap.get(normalizeId(matricula.cursoId))
+      : null;
+    return {
+      ...matricula,
+      aprendizNombre: aprendiz ? getFullName(aprendiz) : 'Sin aprendiz',
+      aprendizDocumento: aprendiz ? aprendiz.documento : '—',
+      cursoNombre: curso ? curso.nombre : 'Sin curso',
+      cursoCodigo: curso ? curso.codigo : '—',
+    };
+  });
+}
+
 // Bloquea el borrado si hay registros hijos asociados
 export function getDeleteBlockReason(entity, id, collections = {}) {
   const targetId = normalizeId(id);
@@ -81,6 +101,15 @@ export function getDeleteBlockReason(entity, id, collections = {}) {
     ).length;
     if (count > 0) {
       return `No se puede eliminar el curso porque tiene ${count} matrícula(s) asociada(s).`;
+    }
+  }
+
+  if (entity === 'matriculas') {
+    const count = (collections.calificaciones ?? []).filter(
+      (c) => normalizeId(c.matriculaId) === targetId
+    ).length;
+    if (count > 0) {
+      return `No se puede eliminar la matrícula porque tiene ${count} calificación(es) registrada(s).`;
     }
   }
 

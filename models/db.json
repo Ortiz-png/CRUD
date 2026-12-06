@@ -1,8 +1,8 @@
 {
   "programas": [
     {
-      "nombre": "Santiago Ortiz Claros",
-      "codigo": "3407799",
+      "nombre": "mecatronica",
+      "codigo": "3407777",
       "nivel": "Tecnólogo",
       "duracion": 12,
       "estado": true,
@@ -67,6 +67,18 @@
       "ciudad": "Neiva",
       "estado": "Inactivo",
       "id": 3
+    },
+    {
+      "documento": "10752388272",
+      "nombres": "victor",
+      "apellidos": "patiño",
+      "programaId": 1,
+      "correo": "openclaro2533667@gmail.com",
+      "telefono": "3214534657",
+      "fechaNacimiento": "2000-09-09",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": 4
     }
   ],
   "instructores": [
@@ -78,9 +90,68 @@
       "especialidad": "autismo",
       "estado": true,
       "id": 1
+    },
+    {
+      "documento": "13325346567",
+      "nombres": "san",
+      "apellidos": "Ortiz",
+      "correo": "sp7443229@gmail.com",
+      "especialidad": "autismo",
+      "estado": false,
+      "id": 2
     }
   ],
-  "cursos": [],
-  "matriculas": [],
+  "cursos": [
+    {
+      "codigo": "CUR-101",
+      "nombre": "Fundamentos de Programación Web",
+      "programaId": 4,
+      "instructorId": 1,
+      "intensidadHoraria": 80,
+      "estado": "Disponible",
+      "id": 1
+    },
+    {
+      "codigo": "CUR-102",
+      "nombre": "Automatización y Control Industrial",
+      "programaId": 1,
+      "instructorId": 1,
+      "intensidadHoraria": 60,
+      "estado": "Disponible",
+      "id": 2
+    },
+    {
+      "codigo": "CUR-103",
+      "nombre": "Configuración de Redes Locales",
+      "programaId": 3,
+      "instructorId": 1,
+      "intensidadHoraria": 48,
+      "estado": "Disponible",
+      "id": 3
+    }
+  ],
+  "matriculas": [
+    {
+      "aprendizId": 1,
+      "cursoId": 1,
+      "fechaMatricula": "2026-12-01",
+      "estado": "Matriculado",
+      "id": 1
+    },
+    {
+      "aprendizId": 2,
+      "cursoId": 3,
+      "fechaMatricula": "2026-12-02",
+      "estado": "Matriculado",
+      "id": 2
+    },
+    {
+      "aprendizId": 4,
+      "cursoId": 2,
+      "fechaMatricula": "2026-12-03",
+      "estado": "Matriculado",
+      "id": 3
+    }
+  ],
   "calificaciones": []
 }

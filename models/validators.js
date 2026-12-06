@@ -245,3 +245,69 @@ export function validateCurso(
 
   return buildResult(errors);
 }
+
+export function validateMatricula(
+  data,
+  existingMatriculas = [],
+  editingId = null,
+  existingAprendices = [],
+  existingCursos = []
+) {
+  const errors = {};
+  const aprendizId = normalizeId(data.aprendizId);
+  const cursoId = normalizeId(data.cursoId);
+  const estado = String(data.estado ?? '').trim();
+
+  let aprendiz = null;
+  if (isBlank(aprendizId)) {
+    errors.aprendizId = 'Selecciona un aprendiz.';
+  } else if (existingAprendices.length > 0) {
+    aprendiz = existingAprendices.find((a) => normalizeId(a.id) === aprendizId) ?? null;
+    if (!aprendiz) {
+      errors.aprendizId = 'El aprendiz seleccionado no es válido.';
+    } else if (estado === 'Matriculado' && aprendiz.estado !== 'Activo') {
+      errors.aprendizId = 'El aprendiz debe estar en estado Activo para matricularse.';
+    }
+  }
+
+  let curso = null;
+  if (isBlank(cursoId)) {
+    errors.cursoId = 'Selecciona un curso.';
+  } else if (existingCursos.length > 0) {
+    curso = existingCursos.find((c) => normalizeId(c.id) === cursoId) ?? null;
+    if (!curso) {
+      errors.cursoId = 'El curso seleccionado no es válido.';
+    } else if (estado === 'Matriculado' && curso.estado !== 'Disponible') {
+      errors.cursoId = 'El curso debe estar en estado Disponible para matricularse.';
+    }
+  }
+
+  if (
+    !errors.aprendizId &&
+    !errors.cursoId &&
+    estado === 'Matriculado' &&
+    existingMatriculas.some(
+      (m) =>
+        normalizeId(m.aprendizId) === aprendizId &&
+        normalizeId(m.cursoId) === cursoId &&
+        m.estado === 'Matriculado' &&
+        normalizeId(m.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.cursoId = 'Este aprendiz ya tiene una matrícula activa en el curso seleccionado.';
+  }
+
+  const fecha = String(data.fechaMatricula ?? '').trim();
+  const today = getTodayLocalISO();
+  if (!DATE_REGEX.test(fecha)) {
+    errors.fechaMatricula = 'La fecha de matrícula es obligatoria.';
+  } else if (fecha < '2000-01-01' || fecha > today) {
+    errors.fechaMatricula = 'La fecha de matrícula no puede ser futura ni anterior al año 2000.';
+  }
+
+  if (!['Matriculado', 'Cancelado'].includes(estado)) {
+    errors.estado = 'Selecciona un estado válido.';
+  }
+
+  return buildResult(errors);
+}
