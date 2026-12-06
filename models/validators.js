@@ -188,3 +188,60 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
 
   return buildResult(errors);
 }
+
+export function validateCurso(
+  data,
+  existingCursos = [],
+  editingId = null,
+  existingInstructores = [],
+  existingProgramas = []
+) {
+  const errors = {};
+  const codigo = String(data.codigo ?? '').trim();
+  const nombre = String(data.nombre ?? '').trim();
+
+  if (!CODE_REGEX.test(codigo)) {
+    errors.codigo = 'El código debe tener entre 3 y 12 caracteres (solo letras, números, - o _).';
+  } else if (
+    existingCursos.some(
+      (c) =>
+        String(c.codigo ?? '').trim().toLowerCase() === codigo.toLowerCase() &&
+        normalizeId(c.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.codigo = 'Ya existe un curso registrado con este código.';
+  }
+
+  if (nombre.length < 3 || nombre.length > 100) {
+    errors.nombre = 'El nombre debe tener entre 3 y 100 caracteres.';
+  }
+
+  if (isBlank(data.programaId)) {
+    errors.programaId = 'Selecciona un programa de formación.';
+  } else if (
+    existingProgramas.length > 0 &&
+    !existingProgramas.some((p) => normalizeId(p.id) === normalizeId(data.programaId))
+  ) {
+    errors.programaId = 'El programa seleccionado no es válido.';
+  }
+
+  if (isBlank(data.instructorId)) {
+    errors.instructorId = 'Selecciona un instructor.';
+  } else if (
+    existingInstructores.length > 0 &&
+    !existingInstructores.some((i) => normalizeId(i.id) === normalizeId(data.instructorId))
+  ) {
+    errors.instructorId = 'El instructor seleccionado no es válido.';
+  }
+
+  const intensidad = Number(data.intensidadHoraria);
+  if (!Number.isInteger(intensidad) || intensidad < 1 || intensidad > 2000) {
+    errors.intensidadHoraria = 'La intensidad horaria debe ser un entero entre 1 y 2000 horas.';
+  }
+
+  if (!['Disponible', 'Cerrado'].includes(data.estado)) {
+    errors.estado = 'Selecciona un estado válido.';
+  }
+
+  return buildResult(errors);
+}
