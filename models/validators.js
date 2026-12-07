@@ -311,3 +311,51 @@ export function validateMatricula(
 
   return buildResult(errors);
 }
+
+export function validateCalificacion(data, existingMatriculas = []) {
+  const errors = {};
+  const matriculaId = normalizeId(data.matriculaId);
+
+  if (isBlank(matriculaId)) {
+    errors.matriculaId = 'Selecciona una matrícula.';
+  } else if (existingMatriculas.length > 0) {
+    const matricula = existingMatriculas.find((m) => normalizeId(m.id) === matriculaId);
+    if (!matricula) {
+      errors.matriculaId = 'La matrícula seleccionada no es válida.';
+    } else if (matricula.estado !== 'Matriculado') {
+      errors.matriculaId = 'Solo se pueden registrar calificaciones en matrículas en estado Matriculado.';
+    }
+  }
+
+  const actividad = String(data.actividad ?? '').trim();
+  if (actividad.length < 3 || actividad.length > 80) {
+    errors.actividad = 'La actividad debe tener entre 3 y 80 caracteres.';
+  }
+
+  const rawNota = String(data.nota ?? '').trim();
+  const nota = Number(rawNota);
+  if (
+    isBlank(rawNota) ||
+    !Number.isFinite(nota) ||
+    nota < 0 ||
+    nota > 5 ||
+    Math.round(nota * 10) !== nota * 10
+  ) {
+    errors.nota = 'La nota debe estar entre 0.0 y 5.0 (máximo un decimal).';
+  }
+
+  const fecha = String(data.fechaRegistro ?? '').trim();
+  const today = getTodayLocalISO();
+  if (!DATE_REGEX.test(fecha)) {
+    errors.fechaRegistro = 'La fecha de registro es obligatoria.';
+  } else if (fecha < '2000-01-01' || fecha > today) {
+    errors.fechaRegistro = 'La fecha de registro no puede ser futura ni anterior al año 2000.';
+  }
+
+  const observacion = String(data.observacion ?? '').trim();
+  if (observacion.length > 200) {
+    errors.observacion = 'La observación no puede superar los 200 caracteres.';
+  }
+
+  return buildResult(errors);
+}

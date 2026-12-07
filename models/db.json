@@ -153,5 +153,38 @@
       "id": 3
     }
   ],
-  "calificaciones": []
+  "calificaciones": [
+    {
+      "matriculaId": 1,
+      "actividad": "Taller HTML y CSS",
+      "nota": 4.5,
+      "fechaRegistro": "2026-12-03",
+      "observacion": "Buen manejo de diseño responsivo.",
+      "id": 1
+    },
+    {
+      "matriculaId": 1,
+      "actividad": "Evaluación JavaScript Modular",
+      "nota": 4.1,
+      "fechaRegistro": "2026-12-05",
+      "observacion": "Cumple con las validaciones solicitadas.",
+      "id": 2
+    },
+    {
+      "matriculaId": 2,
+      "actividad": "Práctica de Subneteo",
+      "nota": 3.8,
+      "fechaRegistro": "2026-12-04",
+      "observacion": "",
+      "id": 3
+    },
+    {
+      "matriculaId": 3,
+      "actividad": "Laboratorio PLC Básico",
+      "nota": 2.7,
+      "fechaRegistro": "2026-12-05",
+      "observacion": "Reforzar lógica de temporizadores.",
+      "id": 4
+    }
+  ]
 }

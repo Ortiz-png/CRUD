@@ -64,6 +64,63 @@ export function resolveMatriculas(matriculas = [], aprendices = [], cursos = [])
   });
 }
 
+export function resolveCalificaciones(
+  calificaciones = [],
+  matriculas = [],
+  aprendices = [],
+  cursos = []
+) {
+  const resolvedMatriculas = indexById(resolveMatriculas(matriculas, aprendices, cursos));
+  return calificaciones.map((calificacion) => {
+    const matricula = calificacion.matriculaId
+      ? resolvedMatriculas.get(normalizeId(calificacion.matriculaId))
+      : null;
+    return {
+      ...calificacion,
+      aprendizNombre: matricula ? matricula.aprendizNombre : 'Sin aprendiz',
+      aprendizDocumento: matricula ? matricula.aprendizDocumento : '—',
+      cursoNombre: matricula ? matricula.cursoNombre : 'Sin curso',
+      cursoCodigo: matricula ? matricula.cursoCodigo : '—',
+      matriculaEstado: matricula ? matricula.estado : 'Desconocido',
+    };
+  });
+}
+
+export function computePromediosPorMatricula(
+  calificaciones = [],
+  matriculas = [],
+  aprendices = [],
+  cursos = []
+) {
+  const resolvedMatriculas = resolveMatriculas(matriculas, aprendices, cursos);
+  const groups = new Map();
+
+  for (const cal of calificaciones) {
+    const key = normalizeId(cal.matriculaId);
+    if (!key) continue;
+    const list = groups.get(key) ?? [];
+    list.push(Number(cal.nota || 0));
+    groups.set(key, list);
+  }
+
+  return resolvedMatriculas
+    .filter((m) => groups.has(normalizeId(m.id)))
+    .map((m) => {
+      const notas = groups.get(normalizeId(m.id));
+      const promedio = notas.reduce((sum, n) => sum + n, 0) / notas.length;
+      return {
+        id: m.id,
+        aprendizNombre: m.aprendizNombre,
+        aprendizDocumento: m.aprendizDocumento,
+        cursoNombre: m.cursoNombre,
+        cursoCodigo: m.cursoCodigo,
+        cantidad: notas.length,
+        promedio: Number(promedio.toFixed(2)),
+        estadoResultado: promedio >= 3 ? 'Aprobado' : 'Reprobado',
+      };
+    });
+}
+
 // Bloquea el borrado si hay registros hijos asociados
 export function getDeleteBlockReason(entity, id, collections = {}) {
   const targetId = normalizeId(id);
