@@ -1,6 +1,6 @@
 # Aplicativo de Gestión Académica (`json-server` + JS/HTML · MVC)
 
-Aplicación web para la gestión académica con operaciones **CRUD completas**, validaciones de negocio, resolución de relaciones y exportación a CSV sobre las 6 entidades del sistema: `programas`, `aprendices`, `instructores`, `cursos`, `matriculas` y `calificaciones`.
+Aplicación web para la gestión académica con operaciones **CRUD completas**, validaciones de negocio y resolución de relaciones sobre las 6 entidades del sistema: `programas`, `aprendices`, `instructores`, `cursos`, `matriculas` y `calificaciones`.
 
 ---
 
@@ -22,7 +22,7 @@ Aplicación web para la gestión académica con operaciones **CRUD completas**, 
 │   │   └── calificaciones.json
 │   ├── config.js               # URL base de la API
 │   ├── api.js                  # Cliente HTTP genérico (fetch)
-│   ├── utils.js                # Helpers de fechas, ordenamiento, escape HTML y CSV
+│   ├── utils.js                # Helpers de fechas, ordenamiento y escape HTML
 │   ├── validators.js           # Reglas de validación y negocio centralizadas
 │   └── relations.js            # Resolución de IDs a nombres y control de integridad
 ├── views/                      # Capa Vista: páginas HTML, CSS y componentes UI
@@ -72,7 +72,7 @@ Aplicación web para la gestión académica con operaciones **CRUD completas**, 
 ## Funcionalidades implementadas
 
 * **Dashboard (`index.html`):** indicadores por entidad, estado de conexión con la API, matrículas recientes y promedios por aprendiz/curso.
-* **Programas:** CRUD, búsqueda por nombre/código, filtros por nivel y estado, ordenamiento y exportación CSV.
+* **Programas:** CRUD, búsqueda por nombre/código, filtros por nivel y estado y ordenamiento.
 * **Aprendices:** CRUD, validación de documento numérico único, correo válido, teléfono de 10 dígitos y fecha no futura; filtros por ciudad y estado.
 * **Instructores:** CRUD, validación de documento único y consulta inversa de cursos asignados (`GET /cursos?instructorId=...`).
 * **Cursos:** CRUD con selector dinámico de instructores y validación de intensidad horaria (`> 0`).
