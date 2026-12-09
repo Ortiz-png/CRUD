@@ -1,23 +1,10 @@
 import { api } from '../models/api.js';
-import {
-  groupCalificacionesByMatricula,
-  resolveCalificaciones,
-  resolveMatriculas,
-} from '../models/relations.js';
-import { escapeHtml, formatDate, sortRows } from '../models/utils.js';
-import {
-  badge,
-  errorState,
-  initAppShell,
-  loadingState,
-  renderTable,
-} from '../views/ui.js';
+import { escapeHtml } from '../models/utils.js';
+import { initAppShell } from '../views/ui.js';
 
 initAppShell({ activePage: 'dashboard', isRoot: true });
 
 const kpiGrid = document.getElementById('kpi-grid');
-const recentContainer = document.getElementById('recent-matriculas');
-const gradeSummary = document.getElementById('grade-summary');
 const serverStatus = document.getElementById('server-status');
 const btnRefresh = document.getElementById('btn-refresh');
 
@@ -91,18 +78,18 @@ function renderKpis(data) {
   kpiGrid.innerHTML = cards
     .map(
       (c) => `
-      <div class="col-sm-6 col-lg-4">
+      <div class="col">
         <a href="${c.href}" class="card app-card h-100 text-decoration-none text-body kpi-link">
-          <div class="card-body d-flex align-items-center gap-3 p-3">
-            <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 48px; height: 48px;">
-              <i class="bi ${c.icon} fs-5"></i>
-            </div>
-            <div class="min-w-0">
-              <div class="text-body-secondary small">${escapeHtml(c.label)}</div>
-              <div class="d-flex align-items-baseline gap-2">
-                <span class="fs-4 fw-bold lh-sm">${escapeHtml(c.value)}</span>
-                <span class="text-body-secondary small">${escapeHtml(c.meta)}</span>
+          <div class="card-body d-flex flex-column justify-content-between p-3 p-md-4 gap-2">
+            <div class="d-flex justify-content-between align-items-center">
+              <span class="fw-semibold">${escapeHtml(c.label)}</span>
+              <div class="rounded-3 d-flex align-items-center justify-content-center flex-shrink-0 ${c.tint}" style="width: 42px; height: 42px;">
+                <i class="bi ${c.icon} fs-5"></i>
               </div>
+            </div>
+            <div>
+              <div class="fs-2 fw-bold lh-1 mb-1" style="font-family: 'IBM Plex Mono', monospace;">${escapeHtml(c.value)}</div>
+              <div class="text-body-secondary small">${escapeHtml(c.meta)}</div>
             </div>
           </div>
         </a>
@@ -112,39 +99,9 @@ function renderKpis(data) {
     .join('');
 }
 
-function renderGradeSummary(grouped) {
-  if (!grouped.length) {
-    gradeSummary.innerHTML = '<p class="text-muted small mb-0">Aún no hay calificaciones registradas.</p>';
-    return;
-  }
-
-  const ordered = sortRows(grouped, 'promedio', 'desc').slice(0, 4);
-  gradeSummary.innerHTML = `
-    <ul class="list-group list-group-flush">
-      ${ordered
-        .map(
-          (g) => `
-          <li class="list-group-item px-0 py-3 d-flex justify-content-between align-items-center gap-2">
-            <div>
-              <div class="fw-semibold small">${escapeHtml(g.aprendizNombre)}</div>
-              <div class="text-muted small">
-                ${escapeHtml(g.cursoNombre)} · ${g.cantidad} nota(s)
-              </div>
-            </div>
-            ${badge(g.promedio.toFixed(1), g.promedio >= 3.0 ? 'success' : 'danger')}
-          </li>
-        `
-        )
-        .join('')}
-    </ul>
-  `;
-}
-
 async function loadDashboard() {
   serverStatus.className = 'badge rounded-pill bg-secondary-subtle text-secondary-emphasis';
   serverStatus.textContent = 'Conectando...';
-  loadingState(recentContainer, 4);
-  gradeSummary.innerHTML = '<p class="text-muted small mb-0">Cargando...</p>';
 
   try {
     const [programas, aprendices, instructores, cursos, matriculas, calificaciones] =
@@ -161,46 +118,10 @@ async function loadDashboard() {
     serverStatus.textContent = 'API conectada';
 
     renderKpis({ programas, aprendices, instructores, cursos, matriculas, calificaciones });
-
-    const resolvedMatriculas = sortRows(
-      resolveMatriculas(matriculas, aprendices, cursos),
-      'fechaMatricula',
-      'desc'
-    ).slice(0, 5);
-
-    renderTable(
-      recentContainer,
-      [
-        { key: 'aprendizNombre', label: 'Aprendiz' },
-        { key: 'cursoNombre', label: 'Curso' },
-        {
-          key: 'fechaMatricula',
-          label: 'Fecha',
-          render: (r) => escapeHtml(formatDate(r.fechaMatricula)),
-        },
-        {
-          key: 'estado',
-          label: 'Estado',
-          render: (r) =>
-            badge(r.estado, r.estado === 'Matriculado' ? 'success' : 'danger'),
-        },
-      ],
-      resolvedMatriculas
-    );
-
-    const resolvedCalificaciones = resolveCalificaciones(
-      calificaciones,
-      matriculas,
-      aprendices,
-      cursos
-    );
-    renderGradeSummary(groupCalificacionesByMatricula(resolvedCalificaciones));
   } catch (error) {
-    serverStatus.className = 'badge text-bg-danger';
+    serverStatus.className = 'badge rounded-pill bg-danger-subtle text-danger-emphasis';
     serverStatus.textContent = 'API sin conexión';
     kpiGrid.innerHTML = '';
-    errorState(recentContainer, error.message, loadDashboard);
-    gradeSummary.innerHTML = `<p class="text-danger small mb-0">${escapeHtml(error.message)}</p>`;
   }
 }
 

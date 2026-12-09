@@ -1,17 +1,10 @@
 import { api } from '../models/api.js';
 import {
-  groupCalificacionesByMatricula,
+  computePromediosPorMatricula,
   resolveCalificaciones,
   resolveMatriculas,
 } from '../models/relations.js';
-import {
-  escapeHtml,
-  exportToCsv,
-  formatDate,
-  getTodayLocalISO,
-  normalizeId,
-  sortRows,
-} from '../models/utils.js';
+import { escapeHtml, formatDate, getTodayLocalISO, normalizeId, sortRows } from '../models/utils.js';
 import { validateCalificacion } from '../models/validators.js';
 import {
   badge,
@@ -31,79 +24,98 @@ const state = {
   matriculas: [],
   aprendices: [],
   cursos: [],
-  sortKey: 'fecha',
+  sortKey: 'fechaRegistro',
   sortDir: 'desc',
+  avgSortKey: 'aprendizNombre',
+  avgSortDir: 'asc',
 };
 
 const tableContainer = document.getElementById('table-container');
-const groupedContainer = document.getElementById('grouped-container');
+const averagesContainer = document.getElementById('averages-container');
 const searchInput = document.getElementById('filter-search');
-const matriculaFilter = document.getElementById('filter-matricula');
+const matriculaSelect = document.getElementById('filter-matricula');
+const resultadoSelect = document.getElementById('filter-resultado');
 const countLabel = document.getElementById('records-count');
+const averagesCountLabel = document.getElementById('averages-count');
 const btnCreate = document.getElementById('btn-create');
-const btnExport = document.getElementById('btn-export');
 
 const columns = [
   { key: 'aprendizNombre', label: 'Aprendiz', sortable: true },
-  { key: 'cursoNombre', label: 'Curso', sortable: true },
+  {
+    key: 'cursoNombre',
+    label: 'Curso',
+    sortable: true,
+    render: (r) => `${escapeHtml(r.cursoNombre)} <span class="text-body-secondary small">(${escapeHtml(r.cursoCodigo)})</span>`,
+  },
+  { key: 'actividad', label: 'Actividad', sortable: true },
+  {
+    key: 'fechaRegistro',
+    label: 'Fecha',
+    sortable: true,
+    render: (r) => escapeHtml(formatDate(r.fechaRegistro)),
+  },
   {
     key: 'nota',
     label: 'Nota',
     sortable: true,
     numeric: true,
-    render: (r) =>
-      badge(Number(r.nota).toFixed(1), Number(r.nota) >= 3.0 ? 'success' : 'danger'),
-    exportValue: (r) => Number(r.nota).toFixed(1),
+    render: (r) => {
+      const val = Number(r.nota);
+      return badge(val.toFixed(1), val >= 3 ? 'success' : 'danger');
+    },
   },
-  { key: 'observacion', label: 'Observación' },
   {
-    key: 'fecha',
-    label: 'Fecha',
-    sortable: true,
-    render: (r) => escapeHtml(formatDate(r.fecha)),
+    key: 'observacion',
+    label: 'Observación',
+    render: (r) => escapeHtml(r.observacion || '—'),
   },
 ];
 
-const groupedColumns = [
-  { key: 'aprendizNombre', label: 'Aprendiz' },
-  { key: 'cursoNombre', label: 'Curso' },
+const averageColumns = [
+  { key: 'aprendizNombre', label: 'Aprendiz', sortable: true },
+  { key: 'aprendizDocumento', label: 'Documento', sortable: true, numeric: true },
   {
-    key: 'matriculaEstado',
-    label: 'Estado matrícula',
-    render: (r) =>
-      badge(r.matriculaEstado, r.matriculaEstado === 'Matriculado' ? 'success' : 'danger'),
+    key: 'cursoNombre',
+    label: 'Curso',
+    sortable: true,
+    render: (r) => `${escapeHtml(r.cursoNombre)} <span class="text-body-secondary small">(${escapeHtml(r.cursoCodigo)})</span>`,
   },
-  { key: 'cantidad', label: 'Notas', numeric: true },
+  { key: 'cantidad', label: 'Notas', sortable: true, numeric: true },
   {
     key: 'promedio',
     label: 'Promedio',
+    sortable: true,
     numeric: true,
-    render: (r) =>
-      badge(r.promedio.toFixed(2), r.promedio >= 3.0 ? 'success' : 'danger'),
+    render: (r) => badge(Number(r.promedio).toFixed(2), r.promedio >= 3 ? 'success' : 'danger'),
+  },
+  {
+    key: 'estadoResultado',
+    label: 'Resultado',
+    sortable: true,
+    render: (r) => badge(r.estadoResultado, r.estadoResultado === 'Aprobado' ? 'success' : 'danger'),
   },
 ];
 
 function populateMatriculaFilter() {
-  const current = matriculaFilter.value;
-  const resolvedMatriculas = resolveMatriculas(
-    state.matriculas,
-    state.aprendices,
-    state.cursos
+  const current = matriculaSelect.value;
+  const resolved = resolveMatriculas(state.matriculas, state.aprendices, state.cursos).sort((a, b) =>
+    a.aprendizNombre.localeCompare(b.aprendizNombre, 'es')
   );
 
-  matriculaFilter.innerHTML =
+  matriculaSelect.innerHTML =
     '<option value="">Todas</option>' +
-    resolvedMatriculas
-      .map((m) => {
-        const id = normalizeId(m.id);
-        return `<option value="${escapeHtml(id)}" ${id === current ? 'selected' : ''}>${escapeHtml(m.aprendizNombre)} — ${escapeHtml(m.cursoNombre)}</option>`;
-      })
+    resolved
+      .map(
+        (m) =>
+          `<option value="${escapeHtml(m.id)}" ${normalizeId(m.id) === normalizeId(current) ? 'selected' : ''}>${escapeHtml(m.aprendizNombre)} · ${escapeHtml(m.cursoCodigo)}</option>`
+      )
       .join('');
 }
 
 function getFilteredRows() {
   const query = searchInput.value.trim().toLowerCase();
-  const matriculaId = matriculaFilter.value;
+  const matriculaId = matriculaSelect.value;
+  const resultado = resultadoSelect.value;
 
   const resolved = resolveCalificaciones(
     state.items,
@@ -115,15 +127,43 @@ function getFilteredRows() {
   const filtered = resolved.filter((item) => {
     const matchesQuery =
       !query ||
-      item.aprendizNombre.toLowerCase().includes(query) ||
-      item.cursoNombre.toLowerCase().includes(query) ||
-      item.observacion.toLowerCase().includes(query);
+      String(item.aprendizNombre ?? '').toLowerCase().includes(query) ||
+      String(item.aprendizDocumento ?? '').toLowerCase().includes(query) ||
+      String(item.cursoNombre ?? '').toLowerCase().includes(query) ||
+      String(item.cursoCodigo ?? '').toLowerCase().includes(query) ||
+      String(item.actividad ?? '').toLowerCase().includes(query);
     const matchesMatricula =
-      !matriculaId || normalizeId(item.matriculaId) === matriculaId;
-    return matchesQuery && matchesMatricula;
+      !matriculaId || normalizeId(item.matriculaId) === normalizeId(matriculaId);
+    const matchesResultado =
+      !resultado ||
+      (resultado === 'aprobada' && Number(item.nota) >= 3) ||
+      (resultado === 'reprobada' && Number(item.nota) < 3);
+    return matchesQuery && matchesMatricula && matchesResultado;
   });
 
   return sortRows(filtered, state.sortKey, state.sortDir);
+}
+
+function renderAverages() {
+  const grouped = computePromediosPorMatricula(
+    state.items,
+    state.matriculas,
+    state.aprendices,
+    state.cursos
+  );
+  const sorted = sortRows(grouped, state.avgSortKey, state.avgSortDir);
+  averagesCountLabel.textContent = `${sorted.length} matrícula(s)`;
+
+  renderTable(averagesContainer, averageColumns, sorted, [], {
+    sortKey: state.avgSortKey,
+    sortDir: state.avgSortDir,
+    emptyMessage: 'Aún no hay calificaciones registradas para calcular promedios.',
+    onSort: (key) => {
+      state.avgSortDir = state.avgSortKey === key && state.avgSortDir === 'asc' ? 'desc' : 'asc';
+      state.avgSortKey = key;
+      renderAverages();
+    },
+  });
 }
 
 function render() {
@@ -135,8 +175,8 @@ function render() {
     columns,
     rows,
     [
-      { label: 'Editar', className: 'btn-ghost', onClick: (row) => openFormModal(row) },
-      { label: 'Eliminar', className: 'btn-ghost-danger', onClick: (row) => handleDelete(row) },
+      { label: 'Editar', className: 'btn-sm btn-outline-secondary', onClick: (row) => openFormModal(row) },
+      { label: 'Eliminar', className: 'btn-sm btn-outline-danger', onClick: (row) => handleDelete(row) },
     ],
     {
       sortKey: state.sortKey,
@@ -149,58 +189,56 @@ function render() {
     }
   );
 
-  const grouped = sortRows(
-    groupCalificacionesByMatricula(rows),
-    'promedio',
-    'desc'
-  );
-  renderTable(groupedContainer, groupedColumns, grouped, [], {
-    emptyMessage: 'No hay promedios calculables con los filtros actuales.',
-  });
+  renderAverages();
 }
 
 function buildFormHtml(item = null) {
   const today = getTodayLocalISO();
-  const selectedMatriculaId = normalizeId(item?.matriculaId);
-  const resolvedMatriculas = resolveMatriculas(
-    state.matriculas,
-    state.aprendices,
-    state.cursos
-  );
+  const resolvedMatriculas = resolveMatriculas(state.matriculas, state.aprendices, state.cursos)
+    .filter((m) => m.estado === 'Matriculado' || normalizeId(m.id) === normalizeId(item?.matriculaId))
+    .sort((a, b) => a.aprendizNombre.localeCompare(b.aprendizNombre, 'es'));
 
   const matriculaOptions = resolvedMatriculas
-    .filter((m) => m.estado === 'Matriculado' || normalizeId(m.id) === selectedMatriculaId)
     .map((m) => {
-      const id = normalizeId(m.id);
-      const tag = m.estado === 'Matriculado' ? '' : ` (${m.estado})`;
-      return `<option value="${escapeHtml(id)}" ${id === selectedMatriculaId ? 'selected' : ''}>${escapeHtml(m.aprendizNombre)} — ${escapeHtml(m.cursoNombre)}${escapeHtml(tag)}</option>`;
+      const selected = normalizeId(m.id) === normalizeId(item?.matriculaId) ? 'selected' : '';
+      const statusTag = m.estado !== 'Matriculado' ? ` (${m.estado})` : '';
+      return `<option value="${escapeHtml(m.id)}" ${selected}>${escapeHtml(m.aprendizNombre)} · ${escapeHtml(m.cursoNombre)} (${escapeHtml(m.cursoCodigo)})${escapeHtml(statusTag)}</option>`;
     })
     .join('');
 
   return `
-    <div class="form-grid form-grid--2">
-      <div class="form-field form-field--full">
-        <label class="form-label" for="cal-mat">Matrícula (solo activas) <span class="required-mark">*</span></label>
-        <select id="cal-mat" name="matriculaId" class="select" required>
+    <div class="row g-3">
+      <div class="col-12">
+        <label class="form-label small" for="cal-matricula">Matrícula activa <span class="text-danger">*</span></label>
+        <select id="cal-matricula" name="matriculaId" class="form-select form-select-sm" required>
           <option value="">Selecciona una matrícula...</option>
           ${matriculaOptions}
         </select>
       </div>
-      <div class="form-field">
-        <label class="form-label" for="cal-nota">Nota (0.0 – 5.0) <span class="required-mark">*</span></label>
-        <input id="cal-nota" name="nota" type="number" min="0" max="5" step="0.1" class="input" value="${escapeHtml(item?.nota ?? '')}" required />
-        <p class="field-hint">Usa hasta un decimal (ej. 4.5).</p>
+      <div class="col-12">
+        <label class="form-label small" for="cal-actividad">Actividad / Evaluación <span class="text-danger">*</span></label>
+        <input id="cal-actividad" name="actividad" maxlength="80" class="form-control form-control-sm" value="${escapeHtml(item?.actividad ?? '')}" placeholder="Ej: Taller 1, Parcial final..." required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="cal-fecha">Fecha <span class="required-mark">*</span></label>
-        <input id="cal-fecha" name="fecha" type="date" max="${today}" class="input" value="${escapeHtml(item?.fecha ?? today)}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="cal-nota">Nota (0.0 – 5.0, 1 decimal) <span class="text-danger">*</span></label>
+        <input id="cal-nota" name="nota" type="number" min="0" max="5" step="0.1" class="form-control form-control-sm" value="${escapeHtml(item?.nota ?? '')}" required />
       </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="cal-obs">Observación <span class="required-mark">*</span></label>
-        <textarea id="cal-obs" name="observacion" rows="3" class="textarea" required>${escapeHtml(item?.observacion ?? '')}</textarea>
+      <div class="col-md-6">
+        <label class="form-label small" for="cal-fecha">Fecha de registro <span class="text-danger">*</span></label>
+        <input id="cal-fecha" name="fechaRegistro" type="date" min="2000-01-01" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaRegistro ?? today)}" required />
+      </div>
+      <div class="col-12">
+        <label class="form-label small" for="cal-obs">Observación (opcional, máx. 200 caracteres)</label>
+        <textarea id="cal-obs" name="observacion" maxlength="200" rows="2" class="form-control form-control-sm">${escapeHtml(item?.observacion ?? '')}</textarea>
       </div>
     </div>
   `;
+}
+
+function parseRelationId(rawValue) {
+  const trimmed = String(rawValue ?? '').trim();
+  if (!trimmed) return '';
+  return Number(trimmed) || trimmed;
 }
 
 function openFormModal(item = null) {
@@ -208,16 +246,15 @@ function openFormModal(item = null) {
   openModal({
     title: isEditing ? 'Editar calificación' : 'Nueva calificación',
     formHtml: buildFormHtml(item),
-    submitLabel: isEditing ? 'Actualizar' : 'Registrar',
+    submitLabel: isEditing ? 'Actualizar' : 'Crear',
     onSubmit: async (formData, setErrors, close) => {
-      const rawMatId = String(formData.get('matriculaId') ?? '').trim();
       const rawNota = String(formData.get('nota') ?? '').trim();
-
       const payload = {
-        matriculaId: /^\d+$/.test(rawMatId) ? Number(rawMatId) : rawMatId,
-        nota: rawNota,
+        matriculaId: parseRelationId(formData.get('matriculaId')),
+        actividad: String(formData.get('actividad') ?? '').trim(),
+        nota: rawNota === '' ? '' : Number(rawNota),
+        fechaRegistro: String(formData.get('fechaRegistro') ?? '').trim(),
         observacion: String(formData.get('observacion') ?? '').trim(),
-        fecha: String(formData.get('fecha') ?? '').trim(),
       };
 
       const { isValid, errors } = validateCalificacion(payload, state.matriculas);
@@ -226,18 +263,13 @@ function openFormModal(item = null) {
         return;
       }
 
-      const persistedPayload = {
-        ...payload,
-        nota: Number(Number(rawNota).toFixed(1)),
-      };
-
       try {
         if (isEditing) {
-          await api.patch('calificaciones', item.id, persistedPayload);
-          toast('Calificación actualizada correctamente.', 'success');
+          await api.patch('calificaciones', item.id, payload);
+          toast(`Calificación actualizada correctamente (HTTP ${api.getLastStatus()} OK).`, 'success');
         } else {
-          await api.create('calificaciones', persistedPayload);
-          toast('Calificación registrada correctamente.', 'success');
+          await api.create('calificaciones', payload);
+          toast(`Calificación registrada correctamente (HTTP ${api.getLastStatus()} Created).`, 'success');
         }
         close();
         await loadData();
@@ -248,25 +280,31 @@ function openFormModal(item = null) {
   });
 }
 
-async function handleDelete(item) {
-  const confirmed = await confirmDialog({
-    title: 'Eliminar calificación',
-    message: `¿Seguro que deseas eliminar la calificación (${Number(item.nota).toFixed(1)}) de "${item.aprendizNombre}"?`,
-  });
-  if (!confirmed) return;
+let isBusy = false;
 
+async function handleDelete(item) {
+  if (isBusy) return;
+  isBusy = true;
   try {
+    const confirmed = await confirmDialog({
+      title: 'Eliminar calificación',
+      message: `¿Seguro que deseas eliminar la calificación "${item.actividad}" de "${item.aprendizNombre}"?`,
+    });
+    if (!confirmed) return;
+
     await api.remove('calificaciones', item.id);
-    toast('Calificación eliminada.', 'success');
+    toast(`Calificación eliminada (HTTP ${api.getLastStatus()} OK).`, 'success');
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
+  } finally {
+    isBusy = false;
   }
 }
 
 async function loadData() {
   loadingState(tableContainer);
-  loadingState(groupedContainer, 3);
+  loadingState(averagesContainer, 3);
   try {
     const [calificaciones, matriculas, aprendices, cursos] = await Promise.all([
       api.getAll('calificaciones'),
@@ -282,18 +320,15 @@ async function loadData() {
     render();
   } catch (error) {
     errorState(tableContainer, error.message, loadData);
-    groupedContainer.innerHTML = '';
+    errorState(averagesContainer, error.message, loadData);
   }
 }
 
-[searchInput, matriculaFilter].forEach((el) => {
+[searchInput, matriculaSelect, resultadoSelect].forEach((el) => {
   el.addEventListener('input', render);
   el.addEventListener('change', render);
 });
 
 btnCreate.addEventListener('click', () => openFormModal());
-btnExport.addEventListener('click', () => {
-  exportToCsv('calificaciones.csv', columns, getFilteredRows());
-});
 
 loadData();

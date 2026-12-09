@@ -1,8 +1,5 @@
 import { normalizeId } from './utils.js';
 
-/**
- * Construye un mapa indexado por ID normalizado (string).
- */
 export function indexById(items = []) {
   const map = new Map();
   for (const item of items) {
@@ -16,14 +13,33 @@ export function getFullName(person) {
   return `${person.nombres ?? ''} ${person.apellidos ?? ''}`.trim() || 'Sin nombre';
 }
 
-export function resolveCursos(cursos = [], instructores = []) {
+export function resolveAprendices(aprendices = [], programas = []) {
+  const programaMap = indexById(programas);
+  return aprendices.map((aprendiz) => {
+    const programa = aprendiz.programaId
+      ? programaMap.get(normalizeId(aprendiz.programaId))
+      : null;
+    return {
+      ...aprendiz,
+      programaNombre: programa ? programa.nombre : 'Sin programa',
+    };
+  });
+}
+
+export function resolveCursos(cursos = [], instructores = [], programas = []) {
   const instructorMap = indexById(instructores);
+  const programaMap = indexById(programas);
   return cursos.map((curso) => {
-    const instructor = instructorMap.get(normalizeId(curso.instructorId));
+    const instructor = curso.instructorId
+      ? instructorMap.get(normalizeId(curso.instructorId))
+      : null;
+    const programa = curso.programaId
+      ? programaMap.get(normalizeId(curso.programaId))
+      : null;
     return {
       ...curso,
-      instructorNombre: instructor ? getFullName(instructor) : 'Instructor no encontrado',
-      instructorExiste: Boolean(instructor),
+      instructorNombre: instructor ? getFullName(instructor) : 'Sin instructor',
+      programaNombre: programa ? programa.nombre : 'Sin programa',
     };
   });
 }
@@ -31,15 +47,19 @@ export function resolveCursos(cursos = [], instructores = []) {
 export function resolveMatriculas(matriculas = [], aprendices = [], cursos = []) {
   const aprendizMap = indexById(aprendices);
   const cursoMap = indexById(cursos);
-
   return matriculas.map((matricula) => {
-    const aprendiz = aprendizMap.get(normalizeId(matricula.aprendizId));
-    const curso = cursoMap.get(normalizeId(matricula.cursoId));
+    const aprendiz = matricula.aprendizId
+      ? aprendizMap.get(normalizeId(matricula.aprendizId))
+      : null;
+    const curso = matricula.cursoId
+      ? cursoMap.get(normalizeId(matricula.cursoId))
+      : null;
     return {
       ...matricula,
-      aprendizNombre: aprendiz ? getFullName(aprendiz) : 'Aprendiz no encontrado',
-      aprendizDocumento: aprendiz?.documento ?? '—',
-      cursoNombre: curso ? curso.nombre : 'Curso no encontrado',
+      aprendizNombre: aprendiz ? getFullName(aprendiz) : 'Sin aprendiz',
+      aprendizDocumento: aprendiz ? aprendiz.documento : '—',
+      cursoNombre: curso ? curso.nombre : 'Sin curso',
+      cursoCodigo: curso ? curso.codigo : '—',
     };
   });
 }
@@ -50,71 +70,67 @@ export function resolveCalificaciones(
   aprendices = [],
   cursos = []
 ) {
-  const matriculaMap = indexById(matriculas);
-  const aprendizMap = indexById(aprendices);
-  const cursoMap = indexById(cursos);
-
+  const resolvedMatriculas = indexById(resolveMatriculas(matriculas, aprendices, cursos));
   return calificaciones.map((calificacion) => {
-    const matricula = matriculaMap.get(normalizeId(calificacion.matriculaId));
-    const aprendiz = matricula ? aprendizMap.get(normalizeId(matricula.aprendizId)) : null;
-    const curso = matricula ? cursoMap.get(normalizeId(matricula.cursoId)) : null;
-
+    const matricula = calificacion.matriculaId
+      ? resolvedMatriculas.get(normalizeId(calificacion.matriculaId))
+      : null;
     return {
       ...calificacion,
-      aprendizId: matricula?.aprendizId ?? null,
-      cursoId: matricula?.cursoId ?? null,
-      matriculaEstado: matricula?.estado ?? 'Desconocido',
-      aprendizNombre: aprendiz ? getFullName(aprendiz) : 'Aprendiz no encontrado',
-      cursoNombre: curso ? curso.nombre : 'Curso no encontrado',
+      aprendizNombre: matricula ? matricula.aprendizNombre : 'Sin aprendiz',
+      aprendizDocumento: matricula ? matricula.aprendizDocumento : '—',
+      cursoNombre: matricula ? matricula.cursoNombre : 'Sin curso',
+      cursoCodigo: matricula ? matricula.cursoCodigo : '—',
+      matriculaEstado: matricula ? matricula.estado : 'Desconocido',
     };
   });
 }
 
-/**
- * Agrupa calificaciones resueltas por matrícula para calcular promedio por aprendiz/curso.
- */
-export function groupCalificacionesByMatricula(resolvedCalificaciones = []) {
+export function computePromediosPorMatricula(
+  calificaciones = [],
+  matriculas = [],
+  aprendices = [],
+  cursos = []
+) {
+  const resolvedMatriculas = resolveMatriculas(matriculas, aprendices, cursos);
   const groups = new Map();
 
-  for (const item of resolvedCalificaciones) {
-    const key = normalizeId(item.matriculaId);
-    if (!groups.has(key)) {
-      groups.set(key, {
-        matriculaId: item.matriculaId,
-        aprendizNombre: item.aprendizNombre,
-        cursoNombre: item.cursoNombre,
-        matriculaEstado: item.matriculaEstado,
-        notas: [],
-        suma: 0,
-        cantidad: 0,
-        promedio: 0,
-      });
-    }
-    const group = groups.get(key);
-    const nota = Number(item.nota);
-    group.notas.push(item);
-    if (!Number.isNaN(nota)) {
-      group.suma += nota;
-      group.cantidad += 1;
-      group.promedio = Number((group.suma / group.cantidad).toFixed(2));
-    }
+  for (const cal of calificaciones) {
+    const key = normalizeId(cal.matriculaId);
+    if (!key) continue;
+    const list = groups.get(key) ?? [];
+    list.push(Number(cal.nota || 0));
+    groups.set(key, list);
   }
 
-  return Array.from(groups.values());
+  return resolvedMatriculas
+    .filter((m) => groups.has(normalizeId(m.id)))
+    .map((m) => {
+      const notas = groups.get(normalizeId(m.id));
+      const promedio = notas.reduce((sum, n) => sum + n, 0) / notas.length;
+      return {
+        id: m.id,
+        aprendizNombre: m.aprendizNombre,
+        aprendizDocumento: m.aprendizDocumento,
+        cursoNombre: m.cursoNombre,
+        cursoCodigo: m.cursoCodigo,
+        cantidad: notas.length,
+        promedio: Number(promedio.toFixed(2)),
+        estadoResultado: promedio >= 3 ? 'Aprobado' : 'Reprobado',
+      };
+    });
 }
 
-/**
- * Verifica si existen registros dependientes antes de eliminar una entidad padre.
- */
+// Bloquea el borrado si hay registros hijos asociados
 export function getDeleteBlockReason(entity, id, collections = {}) {
   const targetId = normalizeId(id);
 
-  if (entity === 'instructores') {
-    const count = (collections.cursos ?? []).filter(
-      (c) => normalizeId(c.instructorId) === targetId
+  if (entity === 'programas') {
+    const count = (collections.aprendices ?? []).filter(
+      (a) => normalizeId(a.programaId) === targetId
     ).length;
     if (count > 0) {
-      return `No se puede eliminar el instructor porque tiene ${count} curso(s) asignado(s).`;
+      return `No se puede eliminar el programa porque tiene ${count} aprendiz(ces) asociado(s).`;
     }
   }
 
@@ -124,6 +140,15 @@ export function getDeleteBlockReason(entity, id, collections = {}) {
     ).length;
     if (count > 0) {
       return `No se puede eliminar el aprendiz porque tiene ${count} matrícula(s) registrada(s).`;
+    }
+  }
+
+  if (entity === 'instructores') {
+    const count = (collections.cursos ?? []).filter(
+      (c) => normalizeId(c.instructorId) === targetId
+    ).length;
+    if (count > 0) {
+      return `No se puede eliminar el instructor porque tiene ${count} curso(s) asignado(s).`;
     }
   }
 
@@ -138,7 +163,7 @@ export function getDeleteBlockReason(entity, id, collections = {}) {
 
   if (entity === 'matriculas') {
     const count = (collections.calificaciones ?? []).filter(
-      (cal) => normalizeId(cal.matriculaId) === targetId
+      (c) => normalizeId(c.matriculaId) === targetId
     ).length;
     if (count > 0) {
       return `No se puede eliminar la matrícula porque tiene ${count} calificación(es) registrada(s).`;

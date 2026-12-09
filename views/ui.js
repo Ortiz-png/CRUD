@@ -10,9 +10,7 @@ const NAV_ITEMS = [
   { key: 'calificaciones', label: 'Calificaciones', icon: 'bi-award', rootHref: './views/calificaciones.html', viewHref: './calificaciones.html' },
 ];
 
-/**
- * Inicializa la barra de navegación y el pie de página comunes para mantener consistencia MVC.
- */
+// Barra lateral y menú móvil común
 export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) {
   const headerSlot = document.getElementById('app-header');
   const footerSlot = document.getElementById('app-footer');
@@ -25,7 +23,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
         <li class="nav-item">
           <a
             href="${href}"
-            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded-2 ${isCurrent ? 'active bg-primary text-white fw-semibold' : 'text-body-secondary sidebar-link'}"
+            class="nav-link d-flex align-items-center gap-2 px-3 py-2 rounded-2 ${isCurrent ? 'sidebar-link-active fw-semibold' : 'text-body-secondary sidebar-link'}"
             ${isCurrent ? 'aria-current="page"' : ''}
           ><i class="bi ${item.icon}"></i><span>${escapeHtml(item.label)}</span></a>
         </li>
@@ -37,7 +35,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
     headerSlot.innerHTML = `
       <div class="d-lg-none d-flex align-items-center justify-content-between px-3 py-2 border-bottom border-secondary-subtle app-sidebar">
         <a href="${homeHref}" class="navbar-brand fw-semibold d-flex align-items-center gap-2 text-decoration-none text-body">
-          <i class="bi bi-mortarboard-fill text-info"></i>
+          <i class="bi bi-mortarboard-fill text-warning"></i>
           <span>Gestión Académica</span>
         </a>
         <button
@@ -60,13 +58,13 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
       >
         <div class="offcanvas-header border-bottom border-secondary-subtle d-lg-none">
           <h5 class="offcanvas-title fw-semibold">
-            <i class="bi bi-mortarboard-fill text-info me-2"></i>Gestión Académica
+            <i class="bi bi-mortarboard-fill text-warning me-2"></i>Gestión Académica
           </h5>
           <button type="button" class="btn-close" data-bs-dismiss="offcanvas" data-bs-target="#sidebarNav" aria-label="Cerrar"></button>
         </div>
         <div class="offcanvas-body d-flex flex-column p-3 h-100">
           <a href="${homeHref}" class="d-none d-lg-flex align-items-center gap-2 px-2 py-2 mb-3 text-decoration-none text-body fw-semibold border-bottom border-secondary-subtle pb-3">
-            <i class="bi bi-mortarboard-fill text-info fs-5"></i>
+            <i class="bi bi-mortarboard-fill text-warning fs-5"></i>
             <span>Gestión Académica</span>
           </a>
           <div class="text-uppercase text-body-secondary small fw-semibold px-2 mb-2" style="font-size: 0.72rem; letter-spacing: 0.05em;">
@@ -81,13 +79,7 @@ export function initAppShell({ activePage = 'dashboard', isRoot = false } = {}) 
   }
 
   if (footerSlot) {
-    footerSlot.innerHTML = `
-      <footer class="border-top border-secondary-subtle py-3 mt-auto app-footer-bar">
-        <div class="container-fluid px-4 text-body-secondary small">
-          Sistema de Gestión Académica · json-server + JS
-        </div>
-      </footer>
-    `;
+    footerSlot.innerHTML = '';
   }
 }
 
@@ -119,7 +111,7 @@ function getToastContainer() {
 export function toast(message, type = 'info', durationMs = 3800) {
   const container = getToastContainer();
   const item = document.createElement('div');
-  item.className = `toast toast--${type}`;
+  item.className = `toast show toast--${type}`;
   item.setAttribute('role', type === 'error' ? 'alert' : 'status');
   item.innerHTML = `
     <span>${escapeHtml(message)}</span>
@@ -164,11 +156,10 @@ export function errorState(container, message, onRetry = null) {
     <div class="state-box" role="alert">
       <p class="state-title">No fue posible cargar la información</p>
       <p class="state-desc">${escapeHtml(message)}</p>
-      ${
-        onRetry
-          ? '<button type="button" class="btn btn-secondary" data-retry>Reintentar</button>'
-          : ''
-      }
+      ${onRetry
+      ? '<button type="button" class="btn btn-secondary" data-retry>Reintentar</button>'
+      : ''
+    }
     </div>
   `;
 
@@ -177,9 +168,7 @@ export function errorState(container, message, onRetry = null) {
   }
 }
 
-/**
- * Renderiza una tabla HTML accesible con ordenamiento y botones de acción.
- */
+// Dibuja la tabla con ordenamiento y botones de acción
 export function renderTable(
   container,
   columns,
@@ -226,8 +215,8 @@ export function renderTable(
         ? `<td>
             <div class="table-actions">
               ${actions
-                .map(
-                  (act, idx) => `
+          .map(
+            (act, idx) => `
                   <button
                     type="button"
                     class="btn ${act.className ?? 'btn-ghost'}"
@@ -235,8 +224,8 @@ export function renderTable(
                     data-row-id="${escapeHtml(row.id)}"
                   >${escapeHtml(act.label)}</button>
                 `
-                )
-                .join('')}
+          )
+          .join('')}
             </div>
           </td>`
         : '';
@@ -281,15 +270,13 @@ export function renderTable(
   }
 }
 
-/**
- * Muestra los errores de validación junto a cada campo [name] dentro de un formulario.
- */
+// Pinta los errores debajo de cada campo del modal
 function applyFormErrors(form, errors = {}) {
   form.querySelectorAll('.is-invalid').forEach((el) => {
     el.classList.remove('is-invalid');
     el.removeAttribute('aria-invalid');
   });
-  form.querySelectorAll('.field-error').forEach((el) => el.remove());
+  form.querySelectorAll('.invalid-feedback').forEach((el) => el.remove());
 
   let firstInvalid = null;
   for (const [fieldName, message] of Object.entries(errors)) {
@@ -297,19 +284,17 @@ function applyFormErrors(form, errors = {}) {
     if (!input) continue;
     input.classList.add('is-invalid');
     input.setAttribute('aria-invalid', 'true');
-    const errorEl = document.createElement('p');
-    errorEl.className = 'field-error';
+    const errorEl = document.createElement('div');
+    errorEl.className = 'invalid-feedback d-block';
     errorEl.textContent = message;
-    input.closest('.form-field')?.appendChild(errorEl);
+    input.parentElement?.appendChild(errorEl);
     if (!firstInvalid) firstInvalid = input;
   }
 
   firstInvalid?.focus();
 }
 
-/**
- * Abre un modal accesible con formulario y validación integrada.
- */
+// Abre el modal de crear o editar
 export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }) {
   const previousActive = document.activeElement;
   const backdrop = document.createElement('div');
@@ -324,6 +309,7 @@ export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }
       </div>
       <form novalidate>
         <div class="modal-body">
+          <p class="text-body-secondary small mb-3">Los campos marcados con <span class="text-danger">*</span> son obligatorios.</p>
           ${formHtml}
         </div>
         <div class="modal-footer">
@@ -340,6 +326,13 @@ export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }
   const submitBtn = backdrop.querySelector('[data-submit-modal]');
   const firstInput = form.querySelector('input, select, textarea');
   firstInput?.focus();
+
+  form.querySelectorAll('input[inputmode="numeric"]').forEach((input) => {
+    input.addEventListener('input', () => {
+      const digits = input.value.replace(/\D/g, '');
+      if (input.value !== digits) input.value = digits;
+    });
+  });
 
   const close = () => {
     document.removeEventListener('keydown', onKeyDown);
@@ -382,9 +375,7 @@ export function openModal({ title, formHtml, submitLabel = 'Guardar', onSubmit }
   });
 }
 
-/**
- * Modal de confirmación antes de operaciones destructivas.
- */
+// Modal de confirmación para eliminar
 export function confirmDialog({
   title = 'Confirmar acción',
   message = '¿Deseas continuar?',
@@ -398,17 +389,17 @@ export function confirmDialog({
     const titleId = `confirm-title-${Date.now()}`;
 
     backdrop.innerHTML = `
-      <div class="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${titleId}">
-        <div class="modal-header">
-          <h2 id="${titleId}" class="modal-title">${escapeHtml(title)}</h2>
-          <button type="button" class="btn btn-ghost" data-cancel aria-label="Cerrar">&times;</button>
+      <div class="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${titleId}" style="max-width: 440px;">
+        <div class="modal-header border-0 pb-1">
+          <h2 id="${titleId}" class="modal-title fs-6 fw-semibold">${escapeHtml(title)}</h2>
+          <button type="button" class="btn btn-ghost btn-sm" data-cancel aria-label="Cerrar">&times;</button>
         </div>
-        <div class="modal-body">
-          <p style="margin: 0; color: var(--text-muted);">${escapeHtml(message)}</p>
+        <div class="modal-body border-0 pt-2 pb-3">
+          <p class="mb-0 small text-body-secondary">${escapeHtml(message)}</p>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-cancel>Cancelar</button>
-          <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm>
+        <div class="modal-footer border-0 pt-1 gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-cancel>Cancelar</button>
+          <button type="button" class="btn btn-sm ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm>
             ${escapeHtml(confirmLabel)}
           </button>
         </div>

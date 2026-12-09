@@ -1,8 +1,190 @@
 {
-  "programas": [],
-  "aprendices": [],
-  "instructores": [],
-  "cursos": [],
-  "matriculas": [],
-  "calificaciones": []
+  "programas": [
+    {
+      "nombre": "mecatronica",
+      "codigo": "3407777",
+      "nivel": "Tecnólogo",
+      "duracion": 12,
+      "estado": true,
+      "id": 1
+    },
+    {
+      "nombre": "Fernando castro",
+      "codigo": "3407799",
+      "nivel": "Técnico",
+      "duracion": 12,
+      "estado": true,
+      "id": 2
+    },
+    {
+      "nombre": "Redes",
+      "codigo": "3555555",
+      "nivel": "Tecnólogo",
+      "duracion": 12,
+      "estado": true,
+      "id": 3
+    },
+    {
+      "nombre": "ADSO",
+      "codigo": "3407797",
+      "nivel": "Tecnólogo",
+      "duracion": 1226,
+      "estado": true,
+      "id": 4
+    }
+  ],
+  "aprendices": [
+    {
+      "documento": "1075238827",
+      "nombres": "santiago",
+      "apellidos": "ortiz",
+      "correo": "soc2532462@gmail.com",
+      "telefono": "3219626679",
+      "fechaNacimiento": "2007-09-09",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": 1
+    },
+    {
+      "documento": "1075238877",
+      "nombres": "santiago",
+      "apellidos": "ortiz",
+      "correo": "soc2532462@gmail.com",
+      "telefono": "3219626679",
+      "fechaNacimiento": "2007-09-09",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": 2
+    },
+    {
+      "documento": "1075328779",
+      "nombres": "samuel",
+      "apellidos": "tamayon",
+      "programaId": 4,
+      "correo": "openclaro2532467@gmail.com",
+      "telefono": "3219627677",
+      "fechaNacimiento": "2000-09-09",
+      "ciudad": "Neiva",
+      "estado": "Inactivo",
+      "id": 3
+    },
+    {
+      "documento": "10752388272",
+      "nombres": "victor",
+      "apellidos": "patiño",
+      "programaId": 1,
+      "correo": "openclaro2533667@gmail.com",
+      "telefono": "3214534657",
+      "fechaNacimiento": "2000-09-09",
+      "ciudad": "Neiva",
+      "estado": "Activo",
+      "id": 4
+    }
+  ],
+  "instructores": [
+    {
+      "documento": "1075328265",
+      "nombres": "Beimar",
+      "apellidos": "patiño",
+      "correo": "beimar@example.com",
+      "especialidad": "autismo",
+      "estado": true,
+      "id": 1
+    },
+    {
+      "documento": "13325346567",
+      "nombres": "san",
+      "apellidos": "Ortiz",
+      "correo": "sp7443229@gmail.com",
+      "especialidad": "autismo",
+      "estado": false,
+      "id": 2
+    }
+  ],
+  "cursos": [
+    {
+      "codigo": "CUR-101",
+      "nombre": "Fundamentos de Programación Web",
+      "programaId": 4,
+      "instructorId": 1,
+      "intensidadHoraria": 80,
+      "estado": "Disponible",
+      "id": 1
+    },
+    {
+      "codigo": "CUR-102",
+      "nombre": "Automatización y Control Industrial",
+      "programaId": 1,
+      "instructorId": 1,
+      "intensidadHoraria": 60,
+      "estado": "Disponible",
+      "id": 2
+    },
+    {
+      "codigo": "CUR-103",
+      "nombre": "Configuración de Redes Locales",
+      "programaId": 3,
+      "instructorId": 1,
+      "intensidadHoraria": 48,
+      "estado": "Disponible",
+      "id": 3
+    }
+  ],
+  "matriculas": [
+    {
+      "aprendizId": 1,
+      "cursoId": 1,
+      "fechaMatricula": "2026-12-01",
+      "estado": "Matriculado",
+      "id": 1
+    },
+    {
+      "aprendizId": 2,
+      "cursoId": 3,
+      "fechaMatricula": "2026-12-02",
+      "estado": "Matriculado",
+      "id": 2
+    },
+    {
+      "aprendizId": 4,
+      "cursoId": 2,
+      "fechaMatricula": "2026-12-03",
+      "estado": "Matriculado",
+      "id": 3
+    }
+  ],
+  "calificaciones": [
+    {
+      "matriculaId": 1,
+      "actividad": "Taller HTML y CSS",
+      "nota": 4.5,
+      "fechaRegistro": "2026-12-03",
+      "observacion": "Buen manejo de diseño responsivo.",
+      "id": 1
+    },
+    {
+      "matriculaId": 1,
+      "actividad": "Evaluación JavaScript Modular",
+      "nota": 4.1,
+      "fechaRegistro": "2026-12-05",
+      "observacion": "Cumple con las validaciones solicitadas.",
+      "id": 2
+    },
+    {
+      "matriculaId": 2,
+      "actividad": "Práctica de Subneteo",
+      "nota": 3.8,
+      "fechaRegistro": "2026-12-04",
+      "observacion": "",
+      "id": 3
+    },
+    {
+      "matriculaId": 3,
+      "actividad": "Laboratorio PLC Básico",
+      "nota": 2.7,
+      "fechaRegistro": "2026-12-05",
+      "observacion": "Reforzar lógica de temporizadores.",
+      "id": 4
+    }
+  ]
 }

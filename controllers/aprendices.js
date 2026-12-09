@@ -1,6 +1,6 @@
 import { api } from '../models/api.js';
-import { getDeleteBlockReason, getFullName } from '../models/relations.js';
-import { escapeHtml, exportToCsv, formatDate, getTodayLocalISO, sortRows } from '../models/utils.js';
+import { getDeleteBlockReason, getFullName, resolveAprendices } from '../models/relations.js';
+import { escapeHtml, formatDate, getTodayLocalISO, normalizeId, sortRows } from '../models/utils.js';
 import { validateAprendiz } from '../models/validators.js';
 import {
   badge,
@@ -17,6 +17,7 @@ initAppShell({ activePage: 'aprendices' });
 
 const state = {
   items: [],
+  programas: [],
   matriculas: [],
   sortKey: 'nombres',
   sortDir: 'asc',
@@ -28,10 +29,9 @@ const ciudadSelect = document.getElementById('filter-ciudad');
 const estadoSelect = document.getElementById('filter-estado');
 const countLabel = document.getElementById('records-count');
 const btnCreate = document.getElementById('btn-create');
-const btnExport = document.getElementById('btn-export');
+const btnTest404 = document.getElementById('btn-test-404');
 
 const columns = [
-  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   {
     key: 'nombres',
     label: 'Nombre completo',
@@ -39,6 +39,7 @@ const columns = [
     render: (r) => escapeHtml(getFullName(r)),
     exportValue: (r) => getFullName(r),
   },
+  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   { key: 'correo', label: 'Correo', sortable: true },
   { key: 'telefono', label: 'Teléfono', numeric: true },
   {
@@ -48,6 +49,7 @@ const columns = [
     render: (r) => escapeHtml(formatDate(r.fechaNacimiento)),
   },
   { key: 'ciudad', label: 'Ciudad', sortable: true },
+  { key: 'programaNombre', label: 'Programa', sortable: true },
   {
     key: 'estado',
     label: 'Estado',
@@ -88,7 +90,8 @@ function getFilteredRows() {
     return matchesQuery && matchesCiudad && matchesEstado;
   });
 
-  return sortRows(filtered, state.sortKey, state.sortDir, (row) =>
+  const resolved = resolveAprendices(filtered, state.programas);
+  return sortRows(resolved, state.sortKey, state.sortDir, (row) =>
     state.sortKey === 'nombres' ? getFullName(row) : row[state.sortKey]
   );
 }
@@ -102,8 +105,9 @@ function render() {
     columns,
     rows,
     [
-      { label: 'Editar', className: 'btn-ghost', onClick: (row) => openFormModal(row) },
-      { label: 'Eliminar', className: 'btn-ghost-danger', onClick: (row) => handleDelete(row) },
+      { label: 'Estado', className: 'btn-sm btn-outline-warning', onClick: (row) => handleToggleEstado(row) },
+      { label: 'Editar', className: 'btn-sm btn-outline-secondary', onClick: (row) => openFormModal(row) },
+      { label: 'Eliminar', className: 'btn-sm btn-outline-danger', onClick: (row) => handleDelete(row) },
     ],
     {
       sortKey: state.sortKey,
@@ -119,42 +123,60 @@ function render() {
 
 function buildFormHtml(item = null) {
   const today = getTodayLocalISO();
+  const currentProgId = normalizeId(item?.programaId);
+  const availablePrograms = state.programas.filter(
+    (p) => p.estado === true || normalizeId(p.id) === currentProgId
+  );
+  const programaOptions = availablePrograms
+    .map(
+      (p) =>
+        `<option value="${escapeHtml(p.id)}" ${normalizeId(p.id) === currentProgId ? 'selected' : ''}>${escapeHtml(p.nombre)}${p.estado ? '' : ' (Inactivo)'}</option>`
+    )
+    .join('');
+
   return `
-    <div class="form-grid form-grid--2">
-      <div class="form-field">
-        <label class="form-label" for="apr-doc">Documento <span class="required-mark">*</span></label>
-        <input id="apr-doc" name="documento" inputmode="numeric" class="input" value="${escapeHtml(item?.documento ?? '')}" required />
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-nombres">Nombres <span class="text-danger">*</span></label>
+        <input id="apr-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-estado">Estado <span class="required-mark">*</span></label>
-        <select id="apr-estado" name="estado" class="select">
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-apellidos">Apellidos <span class="text-danger">*</span></label>
+        <input id="apr-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
+        <input id="apr-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-estado">Estado <span class="text-danger">*</span></label>
+        <select id="apr-estado" name="estado" class="form-select form-select-sm">
           <option value="Activo" ${(item?.estado ?? 'Activo') === 'Activo' ? 'selected' : ''}>Activo</option>
           <option value="Inactivo" ${item?.estado === 'Inactivo' ? 'selected' : ''}>Inactivo</option>
         </select>
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-nombres">Nombres <span class="required-mark">*</span></label>
-        <input id="apr-nombres" name="nombres" class="input" value="${escapeHtml(item?.nombres ?? '')}" required />
+      <div class="col-12">
+        <label class="form-label small" for="apr-programa">Programa <span class="text-danger">*</span></label>
+        <select id="apr-programa" name="programaId" class="form-select form-select-sm" required>
+          <option value="">Selecciona un programa...</option>
+          ${programaOptions}
+        </select>
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-apellidos">Apellidos <span class="required-mark">*</span></label>
-        <input id="apr-apellidos" name="apellidos" class="input" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      <div class="col-12">
+        <label class="form-label small" for="apr-correo">Correo electrónico <span class="text-danger">*</span></label>
+        <input id="apr-correo" name="correo" type="email" maxlength="100" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
       </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="apr-correo">Correo electrónico <span class="required-mark">*</span></label>
-        <input id="apr-correo" name="correo" type="email" class="input" value="${escapeHtml(item?.correo ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-tel">Teléfono (10 dígitos) <span class="text-danger">*</span></label>
+        <input id="apr-tel" name="telefono" inputmode="numeric" maxlength="10" class="form-control form-control-sm" value="${escapeHtml(item?.telefono ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-tel">Teléfono (10 dígitos) <span class="required-mark">*</span></label>
-        <input id="apr-tel" name="telefono" inputmode="numeric" maxlength="10" class="input" value="${escapeHtml(item?.telefono ?? '')}" required />
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-fecha">Fecha de nacimiento <span class="text-danger">*</span></label>
+        <input id="apr-fecha" name="fechaNacimiento" type="date" min="1940-01-01" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="apr-fecha">Fecha de nacimiento <span class="required-mark">*</span></label>
-        <input id="apr-fecha" name="fechaNacimiento" type="date" max="${today}" class="input" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
-      </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="apr-ciudad">Ciudad <span class="required-mark">*</span></label>
-        <input id="apr-ciudad" name="ciudad" class="input" value="${escapeHtml(item?.ciudad ?? '')}" required />
+      <div class="col-12">
+        <label class="form-label small" for="apr-ciudad">Ciudad <span class="text-danger">*</span></label>
+        <input id="apr-ciudad" name="ciudad" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.ciudad ?? '')}" required />
       </div>
     </div>
   `;
@@ -167,10 +189,12 @@ function openFormModal(item = null) {
     formHtml: buildFormHtml(item),
     submitLabel: isEditing ? 'Actualizar' : 'Crear',
     onSubmit: async (formData, setErrors, close) => {
+      const rawProgId = String(formData.get('programaId') ?? '').trim();
       const payload = {
         documento: String(formData.get('documento') ?? '').trim(),
         nombres: String(formData.get('nombres') ?? '').trim(),
         apellidos: String(formData.get('apellidos') ?? '').trim(),
+        programaId: rawProgId ? (Number(rawProgId) || rawProgId) : '',
         correo: String(formData.get('correo') ?? '').trim(),
         telefono: String(formData.get('telefono') ?? '').trim(),
         fechaNacimiento: String(formData.get('fechaNacimiento') ?? '').trim(),
@@ -178,7 +202,12 @@ function openFormModal(item = null) {
         estado: String(formData.get('estado') ?? ''),
       };
 
-      const { isValid, errors } = validateAprendiz(payload, state.items, item?.id ?? null);
+      const { isValid, errors } = validateAprendiz(
+        payload,
+        state.items,
+        item?.id ?? null,
+        state.programas
+      );
       if (!isValid) {
         setErrors(errors);
         return;
@@ -187,10 +216,12 @@ function openFormModal(item = null) {
       try {
         if (isEditing) {
           await api.patch('aprendices', item.id, payload);
-          toast('Aprendiz actualizado correctamente.', 'success');
+          const status = api.getLastStatus();
+          toast(`Aprendiz actualizado correctamente (HTTP ${status} OK).`, 'success');
         } else {
           await api.create('aprendices', payload);
-          toast('Aprendiz creado correctamente.', 'success');
+          const status = api.getLastStatus();
+          toast(`Aprendiz creado correctamente (HTTP ${status} Created).`, 'success');
         }
         close();
         await loadData();
@@ -201,43 +232,86 @@ function openFormModal(item = null) {
   });
 }
 
-async function handleDelete(item) {
-  const blockReason = getDeleteBlockReason('aprendices', item.id, {
-    matriculas: state.matriculas,
-  });
-  if (blockReason) {
-    toast(blockReason, 'warning', 5000);
-    return;
-  }
+let isBusy = false;
 
-  const confirmed = await confirmDialog({
-    title: 'Eliminar aprendiz',
-    message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
-  });
-  if (!confirmed) return;
-
+async function handleToggleEstado(item) {
+  if (isBusy) return;
+  isBusy = true;
+  const nextEstado = item.estado === 'Activo' ? 'Inactivo' : 'Activo';
   try {
-    await api.remove('aprendices', item.id);
-    toast('Aprendiz eliminado.', 'success');
+    await api.patch('aprendices', item.id, { estado: nextEstado });
+    const status = api.getLastStatus();
+    toast(`Estado cambiado a ${nextEstado} (HTTP ${status} OK).`, 'success');
     await loadData();
   } catch (error) {
+    toast(error.message, 'error');
+  } finally {
+    isBusy = false;
+  }
+}
+
+async function handleDelete(item) {
+  if (isBusy) return;
+  isBusy = true;
+  try {
+    const confirmed = await confirmDialog({
+      title: 'Eliminar aprendiz',
+      message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
+    });
+    if (!confirmed) return;
+
+    const freshMatriculas = await api.getAll('matriculas');
+    state.matriculas = freshMatriculas;
+    const blockReason = getDeleteBlockReason('aprendices', item.id, {
+      matriculas: freshMatriculas,
+    });
+    if (blockReason) {
+      toast(blockReason, 'warning', 5000);
+      return;
+    }
+
+    await api.remove('aprendices', item.id);
+    const status = api.getLastStatus();
+    toast(`Aprendiz eliminado (HTTP ${status} OK).`, 'success');
+    await loadData();
+  } catch (error) {
+    toast(error.message, 'error');
+  } finally {
+    isBusy = false;
+  }
+}
+
+async function handleTest404() {
+  try {
+    await api.getById('aprendices', 'id-inexistente-9999');
+  } catch (error) {
+    if (error.status === 404) {
+      toast('Prueba controlada: recurso no encontrado (HTTP 404 Not Found).', 'warning', 4500);
+      return;
+    }
     toast(error.message, 'error');
   }
 }
 
-async function loadData() {
+async function loadData(showStatusToast = false) {
   loadingState(tableContainer);
   try {
-    const [aprendices, matriculas] = await Promise.all([
+    const [aprendices, programas, matriculas] = await Promise.all([
       api.getAll('aprendices'),
+      api.getAll('programas'),
       api.getAll('matriculas'),
     ]);
+    const status = api.getLastStatus();
     state.items = aprendices;
+    state.programas = programas;
     state.matriculas = matriculas;
     populateCiudadFilter();
     render();
+    if (showStatusToast && status) {
+      toast(`Consulta completada (HTTP ${status} OK).`, 'info', 2800);
+    }
   } catch (error) {
-    errorState(tableContainer, error.message, loadData);
+    errorState(tableContainer, error.message, () => loadData(true));
   }
 }
 
@@ -247,8 +321,6 @@ async function loadData() {
 });
 
 btnCreate.addEventListener('click', () => openFormModal());
-btnExport.addEventListener('click', () => {
-  exportToCsv('aprendices.csv', columns, getFilteredRows());
-});
+btnTest404?.addEventListener('click', handleTest404);
 
-loadData();
+loadData(true);

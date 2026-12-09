@@ -1,16 +1,22 @@
 import { getTodayLocalISO, normalizeId } from './utils.js';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-const DIGITS_REGEX = /^\d+$/;
+const CODE_REGEX = /^[A-Za-z0-9_-]{3,12}$/;
+const DOC_REGEX = /^\d{6,11}$/;
+const PHONE_REGEX = /^(?!(\d)\1{9})\d{10}$/;
+const NAME_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,60}$/;
+const CITY_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s.-]{2,60}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+const MIN_BIRTH_DATE = '1940-01-01';
+const MIN_AGE_YEARS = 14;
+
+function getMaxBirthDateISO() {
+  const [y, m, d] = getTodayLocalISO().split('-').map(Number);
+  return `${y - MIN_AGE_YEARS}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
 
 function isBlank(value) {
   return String(value ?? '').trim().length === 0;
-}
-
-function isFutureDate(isoDate) {
-  if (!DATE_REGEX.test(isoDate)) return false;
-  return isoDate > getTodayLocalISO();
 }
 
 function buildResult(errors) {
@@ -20,22 +26,36 @@ function buildResult(errors) {
   };
 }
 
-export function validatePrograma(data) {
+export function validatePrograma(data, existingProgramas = [], editingId = null) {
   const errors = {};
+  const nombre = String(data.nombre ?? '').trim();
+  const codigo = String(data.codigo ?? '').trim();
 
-  if (isBlank(data.nombre)) {
-    errors.nombre = 'El nombre del programa es obligatorio.';
+  if (nombre.length < 3 || nombre.length > 100) {
+    errors.nombre = 'El nombre debe tener entre 3 y 100 caracteres.';
   }
-  if (isBlank(data.codigo)) {
-    errors.codigo = 'El código es obligatorio.';
+
+  if (!CODE_REGEX.test(codigo)) {
+    errors.codigo = 'El código debe tener entre 3 y 12 caracteres (solo letras, números, - o _).';
+  } else if (
+    existingProgramas.some(
+      (p) =>
+        String(p.codigo ?? '').trim().toLowerCase() === codigo.toLowerCase() &&
+        normalizeId(p.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.codigo = 'Ya existe un programa registrado con este código.';
   }
+
   if (!['Tecnólogo', 'Técnico'].includes(data.nivel)) {
     errors.nivel = 'Selecciona un nivel válido (Tecnólogo o Técnico).';
   }
+
   const duracion = Number(data.duracion);
-  if (!Number.isInteger(duracion) || duracion <= 0) {
-    errors.duracion = 'La duración debe ser un número entero mayor a 0 meses.';
+  if (!Number.isInteger(duracion) || duracion < 6 || duracion > 36) {
+    errors.duracion = 'La duración debe ser un número entero entre 6 y 36 meses.';
   }
+
   if (typeof data.estado !== 'boolean') {
     errors.estado = 'El estado es obligatorio.';
   }
@@ -43,50 +63,76 @@ export function validatePrograma(data) {
   return buildResult(errors);
 }
 
-export function validateAprendiz(data, existingAprendices = [], editingId = null) {
+export function validateAprendiz(
+  data,
+  existingAprendices = [],
+  editingId = null,
+  existingProgramas = []
+) {
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
-  if (isBlank(doc) || !DIGITS_REGEX.test(doc)) {
-    errors.documento = 'El documento es obligatorio y debe contener solo números.';
-  } else {
-    const duplicated = existingAprendices.some(
+  if (!DOC_REGEX.test(doc)) {
+    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
+  } else if (
+    existingAprendices.some(
       (a) =>
         String(a.documento).trim() === doc &&
         normalizeId(a.id) !== normalizeId(editingId)
-    );
-    if (duplicated) {
-      errors.documento = 'Ya existe un aprendiz registrado con este documento.';
-    }
+    )
+  ) {
+    errors.documento = 'Este documento ya se encuentra registrado.';
   }
 
-  if (isBlank(data.nombres)) {
-    errors.nombres = 'Los nombres son obligatorios.';
+  const nombres = String(data.nombres ?? '').trim();
+  const apellidos = String(data.apellidos ?? '').trim();
+  if (!NAME_REGEX.test(nombres)) {
+    errors.nombres = 'Los nombres deben tener entre 2 y 60 letras.';
   }
-  if (isBlank(data.apellidos)) {
-    errors.apellidos = 'Los apellidos son obligatorios.';
+  if (!NAME_REGEX.test(apellidos)) {
+    errors.apellidos = 'Los apellidos deben tener entre 2 y 60 letras.';
   }
 
   const correo = String(data.correo ?? '').trim();
-  if (!EMAIL_REGEX.test(correo)) {
-    errors.correo = 'Ingresa un correo electrónico válido.';
+  if (correo.length > 100 || !EMAIL_REGEX.test(correo)) {
+    errors.correo = 'Ingresa un correo válido (máximo 100 caracteres).';
+  } else if (
+    existingAprendices.some(
+      (a) =>
+        String(a.correo ?? '').trim().toLowerCase() === correo.toLowerCase() &&
+        normalizeId(a.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.correo = 'Este correo ya se encuentra registrado.';
   }
 
   const telefono = String(data.telefono ?? '').trim();
-  if (!/^\d{10}$/.test(telefono)) {
-    errors.telefono = 'El teléfono debe tener exactamente 10 dígitos numéricos.';
+  if (!PHONE_REGEX.test(telefono)) {
+    errors.telefono = 'El teléfono debe tener 10 dígitos numéricos válidos.';
   }
 
   const fechaNac = String(data.fechaNacimiento ?? '').trim();
+  const maxBirthDate = getMaxBirthDateISO();
   if (!DATE_REGEX.test(fechaNac)) {
     errors.fechaNacimiento = 'La fecha de nacimiento es obligatoria.';
-  } else if (isFutureDate(fechaNac)) {
-    errors.fechaNacimiento = 'La fecha de nacimiento no puede ser futura.';
+  } else if (fechaNac < MIN_BIRTH_DATE || fechaNac > maxBirthDate) {
+    errors.fechaNacimiento = `El aprendiz debe tener al menos ${MIN_AGE_YEARS} años (desde ${MIN_BIRTH_DATE}).`;
   }
 
-  if (isBlank(data.ciudad)) {
-    errors.ciudad = 'La ciudad es obligatoria.';
+  const ciudad = String(data.ciudad ?? '').trim();
+  if (!CITY_REGEX.test(ciudad)) {
+    errors.ciudad = 'La ciudad debe tener entre 2 y 60 caracteres válidos.';
   }
+
+  if (isBlank(data.programaId)) {
+    errors.programaId = 'Selecciona un programa de formación.';
+  } else if (
+    existingProgramas.length > 0 &&
+    !existingProgramas.some((p) => normalizeId(p.id) === normalizeId(data.programaId))
+  ) {
+    errors.programaId = 'El programa seleccionado no es válido.';
+  }
+
   if (!['Activo', 'Inactivo'].includes(data.estado)) {
     errors.estado = 'Selecciona un estado válido.';
   }
@@ -98,30 +144,43 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
-  if (isBlank(doc) || !DIGITS_REGEX.test(doc)) {
-    errors.documento = 'El documento es obligatorio y debe contener solo números.';
-  } else {
-    const duplicated = existingInstructores.some(
+  if (!DOC_REGEX.test(doc)) {
+    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
+  } else if (
+    existingInstructores.some(
       (i) =>
         String(i.documento).trim() === doc &&
         normalizeId(i.id) !== normalizeId(editingId)
-    );
-    if (duplicated) {
-      errors.documento = 'Ya existe un instructor registrado con este documento.';
-    }
+    )
+  ) {
+    errors.documento = 'Este documento ya se encuentra registrado.';
   }
 
-  if (isBlank(data.nombres)) {
-    errors.nombres = 'Los nombres son obligatorios.';
+  const nombres = String(data.nombres ?? '').trim();
+  const apellidos = String(data.apellidos ?? '').trim();
+  if (!NAME_REGEX.test(nombres)) {
+    errors.nombres = 'Los nombres deben tener entre 2 y 60 letras.';
   }
-  if (isBlank(data.apellidos)) {
-    errors.apellidos = 'Los apellidos son obligatorios.';
+  if (!NAME_REGEX.test(apellidos)) {
+    errors.apellidos = 'Los apellidos deben tener entre 2 y 60 letras.';
   }
-  if (!EMAIL_REGEX.test(String(data.correo ?? '').trim())) {
-    errors.correo = 'Ingresa un correo electrónico válido.';
+
+  const correo = String(data.correo ?? '').trim();
+  if (correo.length > 100 || !EMAIL_REGEX.test(correo)) {
+    errors.correo = 'Ingresa un correo válido (máximo 100 caracteres).';
+  } else if (
+    existingInstructores.some(
+      (i) =>
+        String(i.correo ?? '').trim().toLowerCase() === correo.toLowerCase() &&
+        normalizeId(i.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.correo = 'Este correo ya se encuentra registrado.';
   }
-  if (isBlank(data.especialidad)) {
-    errors.especialidad = 'La especialidad es obligatoria.';
+
+  const esp = String(data.especialidad ?? '').trim();
+  if (esp.length < 3 || esp.length > 80) {
+    errors.especialidad = 'La especialidad debe tener entre 3 y 80 caracteres.';
   }
   if (typeof data.estado !== 'boolean') {
     errors.estado = 'El estado es obligatorio.';
@@ -130,28 +189,57 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   return buildResult(errors);
 }
 
-export function validateCurso(data, instructores = []) {
+export function validateCurso(
+  data,
+  existingCursos = [],
+  editingId = null,
+  existingInstructores = [],
+  existingProgramas = []
+) {
   const errors = {};
+  const codigo = String(data.codigo ?? '').trim();
+  const nombre = String(data.nombre ?? '').trim();
 
-  if (isBlank(data.nombre)) {
-    errors.nombre = 'El nombre del curso es obligatorio.';
-  }
-  if (isBlank(data.descripcion)) {
-    errors.descripcion = 'La descripción es obligatoria.';
-  }
-  const horas = Number(data.horas);
-  if (!Number.isInteger(horas) || horas <= 0) {
-    errors.horas = 'Las horas deben ser un número entero mayor a 0.';
-  }
-
-  const instructorExists = instructores.some(
-    (i) => normalizeId(i.id) === normalizeId(data.instructorId)
-  );
-  if (!data.instructorId || !instructorExists) {
-    errors.instructorId = 'Debes seleccionar un instructor existente.';
+  if (!CODE_REGEX.test(codigo)) {
+    errors.codigo = 'El código debe tener entre 3 y 12 caracteres (solo letras, números, - o _).';
+  } else if (
+    existingCursos.some(
+      (c) =>
+        String(c.codigo ?? '').trim().toLowerCase() === codigo.toLowerCase() &&
+        normalizeId(c.id) !== normalizeId(editingId)
+    )
+  ) {
+    errors.codigo = 'Ya existe un curso registrado con este código.';
   }
 
-  if (!['Disponible', 'No disponible'].includes(data.estado)) {
+  if (nombre.length < 3 || nombre.length > 100) {
+    errors.nombre = 'El nombre debe tener entre 3 y 100 caracteres.';
+  }
+
+  if (isBlank(data.programaId)) {
+    errors.programaId = 'Selecciona un programa de formación.';
+  } else if (
+    existingProgramas.length > 0 &&
+    !existingProgramas.some((p) => normalizeId(p.id) === normalizeId(data.programaId))
+  ) {
+    errors.programaId = 'El programa seleccionado no es válido.';
+  }
+
+  if (isBlank(data.instructorId)) {
+    errors.instructorId = 'Selecciona un instructor.';
+  } else if (
+    existingInstructores.length > 0 &&
+    !existingInstructores.some((i) => normalizeId(i.id) === normalizeId(data.instructorId))
+  ) {
+    errors.instructorId = 'El instructor seleccionado no es válido.';
+  }
+
+  const intensidad = Number(data.intensidadHoraria);
+  if (!Number.isInteger(intensidad) || intensidad < 1 || intensidad > 2000) {
+    errors.intensidadHoraria = 'La intensidad horaria debe ser un entero entre 1 y 2000 horas.';
+  }
+
+  if (!['Disponible', 'Cerrado'].includes(data.estado)) {
     errors.estado = 'Selecciona un estado válido.';
   }
 
@@ -160,86 +248,113 @@ export function validateCurso(data, instructores = []) {
 
 export function validateMatricula(
   data,
-  { aprendices = [], cursos = [], matriculas = [] },
-  editingId = null
+  existingMatriculas = [],
+  editingId = null,
+  existingAprendices = [],
+  existingCursos = []
 ) {
   const errors = {};
   const aprendizId = normalizeId(data.aprendizId);
   const cursoId = normalizeId(data.cursoId);
+  const estado = String(data.estado ?? '').trim();
 
-  const aprendiz = aprendices.find((a) => normalizeId(a.id) === aprendizId);
-  const curso = cursos.find((c) => normalizeId(c.id) === cursoId);
-
-  if (!aprendiz) {
-    errors.aprendizId = 'Debes seleccionar un aprendiz existente.';
-  } else if (data.estado === 'Matriculado' && aprendiz.estado !== 'Activo') {
-    errors.aprendizId = 'Solo se pueden matricular aprendices en estado Activo.';
+  let aprendiz = null;
+  if (isBlank(aprendizId)) {
+    errors.aprendizId = 'Selecciona un aprendiz.';
+  } else if (existingAprendices.length > 0) {
+    aprendiz = existingAprendices.find((a) => normalizeId(a.id) === aprendizId) ?? null;
+    if (!aprendiz) {
+      errors.aprendizId = 'El aprendiz seleccionado no es válido.';
+    } else if (estado === 'Matriculado' && aprendiz.estado !== 'Activo') {
+      errors.aprendizId = 'El aprendiz debe estar en estado Activo para matricularse.';
+    }
   }
 
-  if (!curso) {
-    errors.cursoId = 'Debes seleccionar un curso existente.';
-  } else if (data.estado === 'Matriculado' && curso.estado !== 'Disponible') {
-    errors.cursoId = 'No se puede matricular en un curso No disponible.';
+  let curso = null;
+  if (isBlank(cursoId)) {
+    errors.cursoId = 'Selecciona un curso.';
+  } else if (existingCursos.length > 0) {
+    curso = existingCursos.find((c) => normalizeId(c.id) === cursoId) ?? null;
+    if (!curso) {
+      errors.cursoId = 'El curso seleccionado no es válido.';
+    } else if (estado === 'Matriculado' && curso.estado !== 'Disponible') {
+      errors.cursoId = 'El curso debe estar en estado Disponible para matricularse.';
+    }
   }
 
-  const fecha = String(data.fechaMatricula ?? '').trim();
-  if (!DATE_REGEX.test(fecha)) {
-    errors.fechaMatricula = 'La fecha de matrícula es obligatoria.';
-  } else if (isFutureDate(fecha)) {
-    errors.fechaMatricula = 'La fecha de matrícula no puede ser futura.';
-  }
-
-  if (!['Matriculado', 'Retirado'].includes(data.estado)) {
-    errors.estado = 'Selecciona un estado válido.';
-  }
-
-  if (aprendiz && curso && data.estado === 'Matriculado') {
-    const duplicateActive = matriculas.some(
+  if (
+    !errors.aprendizId &&
+    !errors.cursoId &&
+    estado === 'Matriculado' &&
+    existingMatriculas.some(
       (m) =>
         normalizeId(m.aprendizId) === aprendizId &&
         normalizeId(m.cursoId) === cursoId &&
         m.estado === 'Matriculado' &&
         normalizeId(m.id) !== normalizeId(editingId)
-    );
-    if (duplicateActive) {
-      errors.cursoId =
-        'Este aprendiz ya tiene una matrícula activa en el curso seleccionado.';
-    }
+    )
+  ) {
+    errors.cursoId = 'Este aprendiz ya tiene una matrícula activa en el curso seleccionado.';
+  }
+
+  const fecha = String(data.fechaMatricula ?? '').trim();
+  const today = getTodayLocalISO();
+  if (!DATE_REGEX.test(fecha)) {
+    errors.fechaMatricula = 'La fecha de matrícula es obligatoria.';
+  } else if (fecha < '2000-01-01' || fecha > today) {
+    errors.fechaMatricula = 'La fecha de matrícula no puede ser futura ni anterior al año 2000.';
+  }
+
+  if (!['Matriculado', 'Cancelado'].includes(estado)) {
+    errors.estado = 'Selecciona un estado válido.';
   }
 
   return buildResult(errors);
 }
 
-export function validateCalificacion(data, matriculas = []) {
+export function validateCalificacion(data, existingMatriculas = []) {
   const errors = {};
   const matriculaId = normalizeId(data.matriculaId);
-  const matricula = matriculas.find((m) => normalizeId(m.id) === matriculaId);
 
-  if (!matricula) {
-    errors.matriculaId = 'Debes seleccionar una matrícula existente.';
-  } else if (matricula.estado !== 'Matriculado') {
-    errors.matriculaId = 'Solo se pueden calificar matrículas en estado Matriculado.';
+  if (isBlank(matriculaId)) {
+    errors.matriculaId = 'Selecciona una matrícula.';
+  } else if (existingMatriculas.length > 0) {
+    const matricula = existingMatriculas.find((m) => normalizeId(m.id) === matriculaId);
+    if (!matricula) {
+      errors.matriculaId = 'La matrícula seleccionada no es válida.';
+    } else if (matricula.estado !== 'Matriculado') {
+      errors.matriculaId = 'Solo se pueden registrar calificaciones en matrículas en estado Matriculado.';
+    }
   }
 
-  const notaStr = String(data.nota ?? '').trim();
-  const nota = Number(notaStr);
-  const oneDecimalOk = /^\d+(\.\d{1})?$/.test(notaStr);
-
-  if (notaStr === '' || Number.isNaN(nota) || nota < 0 || nota > 5) {
-    errors.nota = 'La nota debe estar entre 0.0 y 5.0.';
-  } else if (!oneDecimalOk) {
-    errors.nota = 'La nota debe tener como máximo un decimal (ej. 4.5).';
+  const actividad = String(data.actividad ?? '').trim();
+  if (actividad.length < 3 || actividad.length > 80) {
+    errors.actividad = 'La actividad debe tener entre 3 y 80 caracteres.';
   }
 
-  if (isBlank(data.observacion)) {
-    errors.observacion = 'La observación es obligatoria.';
+  const rawNota = String(data.nota ?? '').trim();
+  const nota = Number(rawNota);
+  if (
+    isBlank(rawNota) ||
+    !Number.isFinite(nota) ||
+    nota < 0 ||
+    nota > 5 ||
+    Math.round(nota * 10) !== nota * 10
+  ) {
+    errors.nota = 'La nota debe estar entre 0.0 y 5.0 (máximo un decimal).';
   }
 
-  const fecha = String(data.fecha ?? '').trim();
+  const fecha = String(data.fechaRegistro ?? '').trim();
+  const today = getTodayLocalISO();
   if (!DATE_REGEX.test(fecha)) {
-    errors.fecha = 'La fecha es obligatoria.';
-  } else if (isFutureDate(fecha)) {
-    errors.fecha = 'La fecha de la calificación no puede ser futura.';
+    errors.fechaRegistro = 'La fecha de registro es obligatoria.';
+  } else if (fecha < '2000-01-01' || fecha > today) {
+    errors.fechaRegistro = 'La fecha de registro no puede ser futura ni anterior al año 2000.';
+  }
+
+  const observacion = String(data.observacion ?? '').trim();
+  if (observacion.length > 200) {
+    errors.observacion = 'La observación no puede superar los 200 caracteres.';
   }
 
   return buildResult(errors);

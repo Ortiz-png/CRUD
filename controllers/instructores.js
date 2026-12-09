@@ -1,6 +1,6 @@
 import { api } from '../models/api.js';
 import { getDeleteBlockReason, getFullName } from '../models/relations.js';
-import { escapeHtml, exportToCsv, normalizeId, sortRows } from '../models/utils.js';
+import { escapeHtml, sortRows } from '../models/utils.js';
 import { validateInstructor } from '../models/validators.js';
 import {
   badge,
@@ -17,53 +17,53 @@ initAppShell({ activePage: 'instructores' });
 
 const state = {
   items: [],
-  cursos: [],
   sortKey: 'nombres',
   sortDir: 'asc',
 };
 
 const tableContainer = document.getElementById('table-container');
 const searchInput = document.getElementById('filter-search');
+const especialidadSelect = document.getElementById('filter-especialidad');
 const estadoSelect = document.getElementById('filter-estado');
 const countLabel = document.getElementById('records-count');
 const btnCreate = document.getElementById('btn-create');
-const btnExport = document.getElementById('btn-export');
-
-function countAssignedCourses(instructorId) {
-  return state.cursos.filter(
-    (c) => normalizeId(c.instructorId) === normalizeId(instructorId)
-  ).length;
-}
 
 const columns = [
-  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   {
     key: 'nombres',
     label: 'Nombre completo',
     sortable: true,
     render: (r) => escapeHtml(getFullName(r)),
-    exportValue: (r) => getFullName(r),
   },
+  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
   { key: 'correo', label: 'Correo', sortable: true },
   { key: 'especialidad', label: 'Especialidad', sortable: true },
-  {
-    key: 'cursosCount',
-    label: 'Cursos asignados',
-    numeric: true,
-    render: (r) => badge(`${countAssignedCourses(r.id)} curso(s)`, 'info'),
-    exportValue: (r) => countAssignedCourses(r.id),
-  },
   {
     key: 'estado',
     label: 'Estado',
     sortable: true,
     render: (r) => badge(r.estado ? 'Activo' : 'Inactivo', r.estado ? 'success' : 'danger'),
-    exportValue: (r) => (r.estado ? 'Activo' : 'Inactivo'),
   },
 ];
 
+function populateEspecialidadFilter() {
+  const current = especialidadSelect.value;
+  const specs = [...new Set(state.items.map((i) => i.especialidad).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'es')
+  );
+  especialidadSelect.innerHTML =
+    '<option value="">Todas</option>' +
+    specs
+      .map(
+        (s) =>
+          `<option value="${escapeHtml(s)}" ${s === current ? 'selected' : ''}>${escapeHtml(s)}</option>`
+      )
+      .join('');
+}
+
 function getFilteredRows() {
   const query = searchInput.value.trim().toLowerCase();
+  const spec = especialidadSelect.value;
   const estado = estadoSelect.value;
 
   const filtered = state.items.filter((item) => {
@@ -72,9 +72,10 @@ function getFilteredRows() {
       !query ||
       String(item.documento).toLowerCase().includes(query) ||
       fullName.includes(query) ||
-      item.especialidad.toLowerCase().includes(query);
+      item.correo.toLowerCase().includes(query);
+    const matchesSpec = !spec || item.especialidad === spec;
     const matchesEstado = estado === '' || String(item.estado) === estado;
-    return matchesQuery && matchesEstado;
+    return matchesQuery && matchesSpec && matchesEstado;
   });
 
   return sortRows(filtered, state.sortKey, state.sortDir, (row) =>
@@ -91,9 +92,9 @@ function render() {
     columns,
     rows,
     [
-      { label: 'Cursos', className: 'btn-ghost', onClick: (row) => showAssignedCourses(row) },
-      { label: 'Editar', className: 'btn-ghost', onClick: (row) => openFormModal(row) },
-      { label: 'Eliminar', className: 'btn-ghost-danger', onClick: (row) => handleDelete(row) },
+      { label: 'Estado', className: 'btn-sm btn-outline-warning', onClick: (row) => handleToggleEstado(row) },
+      { label: 'Editar', className: 'btn-sm btn-outline-secondary', onClick: (row) => openFormModal(row) },
+      { label: 'Eliminar', className: 'btn-sm btn-outline-danger', onClick: (row) => handleDelete(row) },
     ],
     {
       sortKey: state.sortKey,
@@ -107,72 +108,36 @@ function render() {
   );
 }
 
-async function showAssignedCourses(instructor) {
-  try {
-    const assigned = await api.getAll(
-      'cursos',
-      `?instructorId=${encodeURIComponent(instructor.id)}`
-    );
-
-    const listHtml = assigned.length
-      ? `<ul class="list-clean">
-          ${assigned
-            .map(
-              (c) => `
-              <li class="list-item">
-                <div>
-                  <div style="font-weight: 600;">${escapeHtml(c.nombre)}</div>
-                  <div style="font-size: 0.84rem; color: var(--text-muted);">${escapeHtml(c.horas)} horas</div>
-                </div>
-                ${badge(c.estado, c.estado === 'Disponible' ? 'success' : 'danger')}
-              </li>
-            `
-            )
-            .join('')}
-        </ul>`
-      : '<p class="state-desc" style="margin: 0;">Este instructor no tiene cursos asignados actualmente.</p>';
-
-    openModal({
-      title: `Cursos de ${getFullName(instructor)}`,
-      formHtml: listHtml,
-      submitLabel: 'Cerrar',
-      onSubmit: (_fd, _setErr, close) => close(),
-    });
-  } catch (error) {
-    toast(error.message, 'error');
-  }
-}
-
 function buildFormHtml(item = null) {
   const isActive = item ? item.estado : true;
   return `
-    <div class="form-grid form-grid--2">
-      <div class="form-field">
-        <label class="form-label" for="ins-doc">Documento <span class="required-mark">*</span></label>
-        <input id="ins-doc" name="documento" inputmode="numeric" class="input" value="${escapeHtml(item?.documento ?? '')}" required />
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-nombres">Nombres <span class="text-danger">*</span></label>
+        <input id="inst-nombres" name="nombres" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.nombres ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="ins-estado">Estado <span class="required-mark">*</span></label>
-        <select id="ins-estado" name="estado" class="select">
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-apellidos">Apellidos <span class="text-danger">*</span></label>
+        <input id="inst-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
+        <input id="inst-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="inst-estado">Estado <span class="text-danger">*</span></label>
+        <select id="inst-estado" name="estado" class="form-select form-select-sm">
           <option value="true" ${isActive ? 'selected' : ''}>Activo</option>
           <option value="false" ${!isActive ? 'selected' : ''}>Inactivo</option>
         </select>
       </div>
-      <div class="form-field">
-        <label class="form-label" for="ins-nombres">Nombres <span class="required-mark">*</span></label>
-        <input id="ins-nombres" name="nombres" class="input" value="${escapeHtml(item?.nombres ?? '')}" required />
+      <div class="col-12">
+        <label class="form-label small" for="inst-correo">Correo electrónico <span class="text-danger">*</span></label>
+        <input id="inst-correo" name="correo" type="email" maxlength="100" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
       </div>
-      <div class="form-field">
-        <label class="form-label" for="ins-apellidos">Apellidos <span class="required-mark">*</span></label>
-        <input id="ins-apellidos" name="apellidos" class="input" value="${escapeHtml(item?.apellidos ?? '')}" required />
-      </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="ins-correo">Correo electrónico <span class="required-mark">*</span></label>
-        <input id="ins-correo" name="correo" type="email" class="input" value="${escapeHtml(item?.correo ?? '')}" required />
-      </div>
-      <div class="form-field form-field--full">
-        <label class="form-label" for="ins-esp">Especialidad <span class="required-mark">*</span></label>
-        <input id="ins-esp" name="especialidad" class="input" value="${escapeHtml(item?.especialidad ?? '')}" required />
+      <div class="col-12">
+        <label class="form-label small" for="inst-esp">Especialidad <span class="text-danger">*</span></label>
+        <input id="inst-esp" name="especialidad" maxlength="80" class="form-control form-control-sm" value="${escapeHtml(item?.especialidad ?? '')}" required />
       </div>
     </div>
   `;
@@ -203,10 +168,10 @@ function openFormModal(item = null) {
       try {
         if (isEditing) {
           await api.patch('instructores', item.id, payload);
-          toast('Instructor actualizado correctamente.', 'success');
+          toast(`Instructor actualizado (HTTP ${api.getLastStatus()} OK).`, 'success');
         } else {
           await api.create('instructores', payload);
-          toast('Instructor creado correctamente.', 'success');
+          toast(`Instructor creado (HTTP ${api.getLastStatus()} Created).`, 'success');
         }
         close();
         await loadData();
@@ -217,53 +182,65 @@ function openFormModal(item = null) {
   });
 }
 
-async function handleDelete(item) {
-  const blockReason = getDeleteBlockReason('instructores', item.id, {
-    cursos: state.cursos,
-  });
-  if (blockReason) {
-    toast(blockReason, 'warning', 5000);
-    return;
-  }
+let isBusy = false;
 
-  const confirmed = await confirmDialog({
-    title: 'Eliminar instructor',
-    message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
-  });
-  if (!confirmed) return;
-
+async function handleToggleEstado(item) {
+  if (isBusy) return;
+  isBusy = true;
+  const nextEstado = !item.estado;
   try {
-    await api.remove('instructores', item.id);
-    toast('Instructor eliminado.', 'success');
+    await api.patch('instructores', item.id, { estado: nextEstado });
+    toast(`Estado cambiado a ${nextEstado ? 'Activo' : 'Inactivo'} (HTTP ${api.getLastStatus()} OK).`, 'success');
     await loadData();
   } catch (error) {
     toast(error.message, 'error');
+  } finally {
+    isBusy = false;
+  }
+}
+
+async function handleDelete(item) {
+  if (isBusy) return;
+  isBusy = true;
+  try {
+    const confirmed = await confirmDialog({
+      title: 'Eliminar instructor',
+      message: `¿Seguro que deseas eliminar a "${getFullName(item)}"?`,
+    });
+    if (!confirmed) return;
+
+    const freshCursos = await api.getAll('cursos');
+    const blockReason = getDeleteBlockReason('instructores', item.id, { cursos: freshCursos });
+    if (blockReason) {
+      toast(blockReason, 'warning', 5000);
+      return;
+    }
+
+    await api.remove('instructores', item.id);
+    toast(`Instructor eliminado (HTTP ${api.getLastStatus()} OK).`, 'success');
+    await loadData();
+  } catch (error) {
+    toast(error.message, 'error');
+  } finally {
+    isBusy = false;
   }
 }
 
 async function loadData() {
   loadingState(tableContainer);
   try {
-    const [instructores, cursos] = await Promise.all([
-      api.getAll('instructores'),
-      api.getAll('cursos'),
-    ]);
-    state.items = instructores;
-    state.cursos = cursos;
+    state.items = await api.getAll('instructores');
+    populateEspecialidadFilter();
     render();
   } catch (error) {
     errorState(tableContainer, error.message, loadData);
   }
 }
 
-[searchInput, estadoSelect].forEach((el) => {
+[searchInput, especialidadSelect, estadoSelect].forEach((el) => {
   el.addEventListener('input', render);
   el.addEventListener('change', render);
 });
 
 btnCreate.addEventListener('click', () => openFormModal());
-btnExport.addEventListener('click', () => {
-  exportToCsv('instructores.csv', columns, getFilteredRows());
-});
-
 loadData();
