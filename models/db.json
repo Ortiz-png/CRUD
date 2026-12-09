@@ -20,7 +20,7 @@
       "nombre": "ADSO",
       "codigo": "3407797",
       "nivel": "Tecnólogo",
-      "duracion": 1226,
+      "duracion": 24,
       "estado": true,
       "id": 4
     }
@@ -30,6 +30,7 @@
       "documento": "1075238827",
       "nombres": "santiago",
       "apellidos": "ortiz",
+      "programaId": 4,
       "correo": "soc2532462@gmail.com",
       "telefono": "3219626679",
       "fechaNacimiento": "2007-09-09",
@@ -39,12 +40,13 @@
     },
     {
       "documento": "1075238877",
-      "nombres": "santiago",
-      "apellidos": "ortiz",
-      "correo": "soc2532462@gmail.com",
-      "telefono": "3219626679",
-      "fechaNacimiento": "2007-09-09",
-      "ciudad": "Neiva",
+      "nombres": "mateo",
+      "apellidos": "rojas",
+      "programaId": 3,
+      "correo": "mateorojas07@gmail.com",
+      "telefono": "3148291034",
+      "fechaNacimiento": "2006-04-18",
+      "ciudad": "Pitalito",
       "estado": "Activo",
       "id": 2
     },
@@ -83,6 +85,18 @@
       "ciudad": "manizales",
       "estado": "Inactivo",
       "id": 5
+    },
+    {
+      "documento": "1074239412",
+      "nombres": "thors",
+      "apellidos": "Karlsefni",
+      "programaId": 4,
+      "correo": "thorskarls@gmail.com",
+      "telefono": "3214983749",
+      "fechaNacimiento": "2007-09-10",
+      "ciudad": "vinland",
+      "estado": "Activo",
+      "id": 6
     }
   ],
   "instructores": [
@@ -90,10 +104,19 @@
       "documento": "1075328265",
       "nombres": "Beimar",
       "apellidos": "patiño",
-      "correo": "beimar@example.com",
-      "especialidad": "autismo",
+      "correo": "beimar.p@gmail.com",
+      "especialidad": "programacion",
       "estado": true,
       "id": 1
+    },
+    {
+      "documento": "1075912340",
+      "nombres": "laura",
+      "apellidos": "gomez",
+      "correo": "lauragomez@gmail.com",
+      "especialidad": "redes",
+      "estado": true,
+      "id": 3
     },
     {
       "documento": "13325346567",
@@ -103,6 +126,15 @@
       "especialidad": "profesor",
       "estado": false,
       "id": 2
+    },
+    {
+      "documento": "1072984381",
+      "nombres": "kevin",
+      "apellidos": "piernastronchadas",
+      "correo": "kevin@example.com",
+      "especialidad": "piernas-sanas",
+      "estado": true,
+      "id": 3
     }
   ],
   "cursos": [
@@ -119,7 +151,7 @@
       "codigo": "3402",
       "nombre": "Electronica basica",
       "programaId": 1,
-      "instructorId": 1,
+      "instructorId": 3,
       "intensidadHoraria": 40,
       "estado": "Disponible",
       "id": 2
@@ -128,7 +160,7 @@
       "codigo": "3403",
       "nombre": "Redes cableadas",
       "programaId": 3,
-      "instructorId": 1,
+      "instructorId": 3,
       "intensidadHoraria": 48,
       "estado": "Disponible",
       "id": 3
@@ -155,6 +187,13 @@
       "fechaMatricula": "2026-12-03",
       "estado": "Matriculado",
       "id": 3
+    },
+    {
+      "aprendizId": 6,
+      "cursoId": 1,
+      "fechaMatricula": "2026-12-09",
+      "estado": "Matriculado",
+      "id": 4
     }
   ],
   "calificaciones": [
@@ -189,6 +228,14 @@
       "fechaRegistro": "2026-12-05",
       "observacion": "le falto repasar",
       "id": 4
+    },
+    {
+      "matriculaId": 4,
+      "actividad": "parcial",
+      "nota": 4.9,
+      "fechaRegistro": "2026-12-09",
+      "observacion": "es muy fuerte el pequeño bro",
+      "id": 5
     }
   ]
 }
