@@ -9,14 +9,6 @@
       "id": 1
     },
     {
-      "nombre": "Fernando castro",
-      "codigo": "3407799",
-      "nivel": "Técnico",
-      "duracion": 12,
-      "estado": true,
-      "id": 2
-    },
-    {
       "nombre": "Redes",
       "codigo": "3555555",
       "nivel": "Tecnólogo",
@@ -79,6 +71,18 @@
       "ciudad": "Neiva",
       "estado": "Activo",
       "id": 4
+    },
+    {
+      "documento": "13325346567",
+      "nombres": "seis",
+      "apellidos": "sanu",
+      "programaId": 1,
+      "correo": "so2465454@gmail.com",
+      "telefono": "1235678991",
+      "fechaNacimiento": "2000-06-01",
+      "ciudad": "manizales",
+      "estado": "Inactivo",
+      "id": 5
     }
   ],
   "instructores": [
@@ -96,33 +100,33 @@
       "nombres": "san",
       "apellidos": "Ortiz",
       "correo": "sp7443229@gmail.com",
-      "especialidad": "autismo",
+      "especialidad": "profesor",
       "estado": false,
       "id": 2
     }
   ],
   "cursos": [
     {
-      "codigo": "CUR-101",
-      "nombre": "Fundamentos de Programación Web",
+      "codigo": "3401",
+      "nombre": "HTML y CSS",
       "programaId": 4,
       "instructorId": 1,
-      "intensidadHoraria": 80,
+      "intensidadHoraria": 60,
       "estado": "Disponible",
       "id": 1
     },
     {
-      "codigo": "CUR-102",
-      "nombre": "Automatización y Control Industrial",
+      "codigo": "3402",
+      "nombre": "Electronica basica",
       "programaId": 1,
       "instructorId": 1,
-      "intensidadHoraria": 60,
+      "intensidadHoraria": 40,
       "estado": "Disponible",
       "id": 2
     },
     {
-      "codigo": "CUR-103",
-      "nombre": "Configuración de Redes Locales",
+      "codigo": "3403",
+      "nombre": "Redes cableadas",
       "programaId": 3,
       "instructorId": 1,
       "intensidadHoraria": 48,
@@ -156,23 +160,23 @@
   "calificaciones": [
     {
       "matriculaId": 1,
-      "actividad": "Taller HTML y CSS",
+      "actividad": "Taller 1",
       "nota": 4.5,
       "fechaRegistro": "2026-12-03",
-      "observacion": "Buen manejo de diseño responsivo.",
+      "observacion": "entrego completo",
       "id": 1
     },
     {
       "matriculaId": 1,
-      "actividad": "Evaluación JavaScript Modular",
+      "actividad": "Parcial JS",
       "nota": 4.1,
       "fechaRegistro": "2026-12-05",
-      "observacion": "Cumple con las validaciones solicitadas.",
+      "observacion": "bien",
       "id": 2
     },
     {
       "matriculaId": 2,
-      "actividad": "Práctica de Subneteo",
+      "actividad": "Practica redes",
       "nota": 3.8,
       "fechaRegistro": "2026-12-04",
       "observacion": "",
@@ -180,10 +184,10 @@
     },
     {
       "matriculaId": 3,
-      "actividad": "Laboratorio PLC Básico",
+      "actividad": "Examen PLC",
       "nota": 2.7,
       "fechaRegistro": "2026-12-05",
-      "observacion": "Reforzar lógica de temporizadores.",
+      "observacion": "le falto repasar",
       "id": 4
     }
   ]
