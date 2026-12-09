@@ -4,7 +4,7 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_REGEX = /^[A-Za-z0-9_-]{3,12}$/;
 const DOC_REGEX = /^\d{6,11}$/;
 const PHONE_REGEX = /^(?!(\d)\1{9})\d{10}$/;
-const NAME_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,60}$/;
+const NAME_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{1,60}$/;
 const CITY_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s.-]{2,60}$/;
 const DATE_REGEX = /^\d{4}-\d{2}-\d{2}$/;
 const MIN_BIRTH_DATE = '1940-01-01';
@@ -32,11 +32,11 @@ export function validatePrograma(data, existingProgramas = [], editingId = null)
   const codigo = String(data.codigo ?? '').trim();
 
   if (nombre.length < 3 || nombre.length > 100) {
-    errors.nombre = 'El nombre debe tener entre 3 y 100 caracteres.';
+    errors.nombre = 'Admite de 3 a 100 caracteres.';
   }
 
   if (!CODE_REGEX.test(codigo)) {
-    errors.codigo = 'El código debe tener entre 3 y 12 caracteres (solo letras, números, - o _).';
+    errors.codigo = 'Admite 3 a 12 caracteres (letras, números, - o _).';
   } else if (
     existingProgramas.some(
       (p) =>
@@ -73,7 +73,7 @@ export function validateAprendiz(
   const doc = String(data.documento ?? '').trim();
 
   if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
+    errors.documento = 'Solo números (6 a 11 dígitos, sin puntos ni espacios).';
   } else if (
     existingAprendices.some(
       (a) =>
@@ -87,15 +87,15 @@ export function validateAprendiz(
   const nombres = String(data.nombres ?? '').trim();
   const apellidos = String(data.apellidos ?? '').trim();
   if (!NAME_REGEX.test(nombres)) {
-    errors.nombres = 'Los nombres deben tener entre 2 y 60 letras.';
+    errors.nombres = 'Solo letras y espacios (1 a 60 caracteres).';
   }
   if (!NAME_REGEX.test(apellidos)) {
-    errors.apellidos = 'Los apellidos deben tener entre 2 y 60 letras.';
+    errors.apellidos = 'Solo letras y espacios (1 a 60 caracteres).';
   }
 
   const correo = String(data.correo ?? '').trim();
   if (correo.length > 100 || !EMAIL_REGEX.test(correo)) {
-    errors.correo = 'Ingresa un correo válido (máximo 100 caracteres).';
+    errors.correo = 'Formato válido con @ y dominio (ej: nombre@correo.com, máx. 100).';
   } else if (
     existingAprendices.some(
       (a) =>
@@ -108,7 +108,7 @@ export function validateAprendiz(
 
   const telefono = String(data.telefono ?? '').trim();
   if (!PHONE_REGEX.test(telefono)) {
-    errors.telefono = 'El teléfono debe tener 10 dígitos numéricos válidos.';
+    errors.telefono = 'Solo 10 dígitos numéricos (sin repetir el mismo número).';
   }
 
   const fechaNac = String(data.fechaNacimiento ?? '').trim();
@@ -121,7 +121,7 @@ export function validateAprendiz(
 
   const ciudad = String(data.ciudad ?? '').trim();
   if (!CITY_REGEX.test(ciudad)) {
-    errors.ciudad = 'La ciudad debe tener entre 2 y 60 caracteres válidos.';
+    errors.ciudad = 'Solo letras, espacios, . o - (2 a 60 caracteres).';
   }
 
   if (isBlank(data.programaId)) {
@@ -145,7 +145,7 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   const doc = String(data.documento ?? '').trim();
 
   if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
+    errors.documento = 'Solo números (6 a 11 dígitos, sin puntos ni espacios).';
   } else if (
     existingInstructores.some(
       (i) =>
@@ -159,15 +159,15 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   const nombres = String(data.nombres ?? '').trim();
   const apellidos = String(data.apellidos ?? '').trim();
   if (!NAME_REGEX.test(nombres)) {
-    errors.nombres = 'Los nombres deben tener entre 2 y 60 letras.';
+    errors.nombres = 'Solo letras y espacios (1 a 60 caracteres).';
   }
   if (!NAME_REGEX.test(apellidos)) {
-    errors.apellidos = 'Los apellidos deben tener entre 2 y 60 letras.';
+    errors.apellidos = 'Solo letras y espacios (1 a 60 caracteres).';
   }
 
   const correo = String(data.correo ?? '').trim();
   if (correo.length > 100 || !EMAIL_REGEX.test(correo)) {
-    errors.correo = 'Ingresa un correo válido (máximo 100 caracteres).';
+    errors.correo = 'Formato válido con @ y dominio (ej: nombre@correo.com, máx. 100).';
   } else if (
     existingInstructores.some(
       (i) =>
