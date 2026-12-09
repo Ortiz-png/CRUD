@@ -35,7 +35,13 @@ const columns = [
     sortable: true,
     render: (r) => escapeHtml(getFullName(r)),
   },
-  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
+  {
+    key: 'documento',
+    label: 'Documento',
+    sortable: true,
+    numeric: true,
+    render: (r) => `${escapeHtml(r.tipoDocumento ?? 'C.C')} ${escapeHtml(r.documento)}`,
+  },
   { key: 'correo', label: 'Correo', sortable: true },
   { key: 'especialidad', label: 'Especialidad', sortable: true },
   {
@@ -120,11 +126,18 @@ function buildFormHtml(item = null) {
         <label class="form-label small" for="inst-apellidos">Apellidos <span class="text-danger">*</span></label>
         <input id="inst-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
+        <label class="form-label small" for="inst-tipo-doc">Tipo doc. <span class="text-danger">*</span></label>
+        <select id="inst-tipo-doc" name="tipoDocumento" class="form-select form-select-sm" required>
+          <option value="C.C" ${(item?.tipoDocumento ?? 'C.C') === 'C.C' ? 'selected' : ''}>C.C</option>
+          <option value="T.I" ${item?.tipoDocumento === 'T.I' ? 'selected' : ''}>T.I</option>
+        </select>
+      </div>
+      <div class="col-md-4">
         <label class="form-label small" for="inst-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
         <input id="inst-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
         <label class="form-label small" for="inst-estado">Estado <span class="text-danger">*</span></label>
         <select id="inst-estado" name="estado" class="form-select form-select-sm">
           <option value="true" ${isActive ? 'selected' : ''}>Activo</option>
@@ -151,6 +164,7 @@ function openFormModal(item = null) {
     submitLabel: isEditing ? 'Actualizar' : 'Crear',
     onSubmit: async (formData, setErrors, close) => {
       const payload = {
+        tipoDocumento: String(formData.get('tipoDocumento') ?? '').trim(),
         documento: String(formData.get('documento') ?? '').trim(),
         nombres: String(formData.get('nombres') ?? '').trim(),
         apellidos: String(formData.get('apellidos') ?? '').trim(),

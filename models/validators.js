@@ -72,8 +72,12 @@ export function validateAprendiz(
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
+  if (!['C.C', 'T.I'].includes(data.tipoDocumento)) {
+    errors.tipoDocumento = 'Selecciona C.C o T.I.';
+  }
+
   if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
+    errors.documento = 'Solo números (6 a 11 dígitos, sin puntos ni espacios).';
   } else if (
     existingAprendices.some(
       (a) =>
@@ -119,9 +123,14 @@ export function validateAprendiz(
     errors.fechaNacimiento = `El aprendiz debe tener al menos ${MIN_AGE_YEARS} años (desde ${MIN_BIRTH_DATE}).`;
   }
 
+  const departamento = String(data.departamento ?? '').trim();
+  if (!CITY_REGEX.test(departamento)) {
+    errors.departamento = 'Selecciona un departamento de Colombia.';
+  }
+
   const ciudad = String(data.ciudad ?? '').trim();
   if (!CITY_REGEX.test(ciudad)) {
-    errors.ciudad = 'La ciudad debe tener entre 2 y 60 caracteres válidos.';
+    errors.ciudad = 'Solo letras, espacios, . o - (2 a 60 caracteres).';
   }
 
   if (isBlank(data.programaId)) {
@@ -144,8 +153,12 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
+  if (!['C.C', 'T.I'].includes(data.tipoDocumento)) {
+    errors.tipoDocumento = 'Selecciona C.C o T.I.';
+  }
+
   if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'El documento debe tener entre 6 y 11 dígitos numéricos.';
+    errors.documento = 'Solo números (6 a 11 dígitos, sin puntos ni espacios).';
   } else if (
     existingInstructores.some(
       (i) =>

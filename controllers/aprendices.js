@@ -39,7 +39,13 @@ const columns = [
     render: (r) => escapeHtml(getFullName(r)),
     exportValue: (r) => getFullName(r),
   },
-  { key: 'documento', label: 'Documento', sortable: true, numeric: true },
+  {
+    key: 'documento',
+    label: 'Documento',
+    sortable: true,
+    numeric: true,
+    render: (r) => `${escapeHtml(r.tipoDocumento ?? 'C.C')} ${escapeHtml(r.documento)}`,
+  },
   { key: 'correo', label: 'Correo', sortable: true },
   { key: 'telefono', label: 'Teléfono', numeric: true },
   {
@@ -48,7 +54,8 @@ const columns = [
     sortable: true,
     render: (r) => escapeHtml(formatDate(r.fechaNacimiento)),
   },
-  { key: 'ciudad', label: 'Ciudad', sortable: true },
+  { key: 'departamento', label: 'Departamento', sortable: true },
+  { key: 'ciudad', label: 'Municipio', sortable: true },
   { key: 'programaNombre', label: 'Programa', sortable: true },
   {
     key: 'estado',
@@ -144,11 +151,18 @@ function buildFormHtml(item = null) {
         <label class="form-label small" for="apr-apellidos">Apellidos <span class="text-danger">*</span></label>
         <input id="apr-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
+        <label class="form-label small" for="apr-tipo-doc">Tipo doc. <span class="text-danger">*</span></label>
+        <select id="apr-tipo-doc" name="tipoDocumento" class="form-select form-select-sm" required>
+          <option value="C.C" ${(item?.tipoDocumento ?? 'C.C') === 'C.C' ? 'selected' : ''}>C.C</option>
+          <option value="T.I" ${item?.tipoDocumento === 'T.I' ? 'selected' : ''}>T.I</option>
+        </select>
+      </div>
+      <div class="col-md-4">
         <label class="form-label small" for="apr-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
         <input id="apr-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
-      <div class="col-md-6">
+      <div class="col-md-4">
         <label class="form-label small" for="apr-estado">Estado <span class="text-danger">*</span></label>
         <select id="apr-estado" name="estado" class="form-select form-select-sm">
           <option value="Activo" ${(item?.estado ?? 'Activo') === 'Activo' ? 'selected' : ''}>Activo</option>
@@ -174,8 +188,21 @@ function buildFormHtml(item = null) {
         <label class="form-label small" for="apr-fecha">Fecha de nacimiento <span class="text-danger">*</span></label>
         <input id="apr-fecha" name="fechaNacimiento" type="date" min="1940-01-01" max="${today}" class="form-control form-control-sm" value="${escapeHtml(item?.fechaNacimiento ?? '')}" required />
       </div>
-      <div class="col-12">
-        <label class="form-label small" for="apr-ciudad">Ciudad <span class="text-danger">*</span></label>
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-depto">Departamento <span class="text-danger">*</span></label>
+        <select id="apr-depto" name="departamento" class="form-select form-select-sm" required>
+          <option value="">Selecciona un departamento...</option>
+          ${[
+            'Amazonas', 'Antioquia', 'Arauca', 'Atlántico', 'Bogotá D.C.', 'Bolívar', 'Boyacá',
+            'Caldas', 'Caquetá', 'Casanare', 'Cauca', 'Cesar', 'Chocó', 'Córdoba', 'Cundinamarca',
+            'Guainía', 'Guaviare', 'Huila', 'La Guajira', 'Magdalena', 'Meta', 'Nariño',
+            'Norte de Santander', 'Putumayo', 'Quindío', 'Risaralda', 'San Andrés y Providencia',
+            'Santander', 'Sucre', 'Tolima', 'Valle del Cauca', 'Vaupés', 'Vichada',
+          ].map((d) => `<option value="${d}" ${item?.departamento === d ? 'selected' : ''}>${d}</option>`).join('')}
+        </select>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label small" for="apr-ciudad">Municipio <span class="text-danger">*</span></label>
         <input id="apr-ciudad" name="ciudad" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.ciudad ?? '')}" required />
       </div>
     </div>
@@ -191,6 +218,7 @@ function openFormModal(item = null) {
     onSubmit: async (formData, setErrors, close) => {
       const rawProgId = String(formData.get('programaId') ?? '').trim();
       const payload = {
+        tipoDocumento: String(formData.get('tipoDocumento') ?? '').trim(),
         documento: String(formData.get('documento') ?? '').trim(),
         nombres: String(formData.get('nombres') ?? '').trim(),
         apellidos: String(formData.get('apellidos') ?? '').trim(),
@@ -198,6 +226,7 @@ function openFormModal(item = null) {
         correo: String(formData.get('correo') ?? '').trim(),
         telefono: String(formData.get('telefono') ?? '').trim(),
         fechaNacimiento: String(formData.get('fechaNacimiento') ?? '').trim(),
+        departamento: String(formData.get('departamento') ?? '').trim(),
         ciudad: String(formData.get('ciudad') ?? '').trim(),
         estado: String(formData.get('estado') ?? ''),
       };

@@ -27,6 +27,7 @@
   ],
   "aprendices": [
     {
+      "tipoDocumento": "C.C",
       "documento": "1075238827",
       "nombres": "santiago",
       "apellidos": "ortiz",
@@ -36,9 +37,11 @@
       "fechaNacimiento": "2007-09-09",
       "ciudad": "Neiva",
       "estado": "Activo",
-      "id": 1
+      "id": 1,
+      "departamento": "Huila"
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "1075238877",
       "nombres": "mateo",
       "apellidos": "rojas",
@@ -48,9 +51,11 @@
       "fechaNacimiento": "2006-04-18",
       "ciudad": "Pitalito",
       "estado": "Activo",
-      "id": 2
+      "id": 2,
+      "departamento": "Huila"
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "1075328779",
       "nombres": "samuel",
       "apellidos": "tamayon",
@@ -60,9 +65,11 @@
       "fechaNacimiento": "2000-09-09",
       "ciudad": "Neiva",
       "estado": "Inactivo",
-      "id": 3
+      "id": 3,
+      "departamento": "Huila"
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "10752388272",
       "nombres": "victor",
       "apellidos": "patiño",
@@ -72,9 +79,11 @@
       "fechaNacimiento": "2000-09-09",
       "ciudad": "Neiva",
       "estado": "Activo",
-      "id": 4
+      "id": 4,
+      "departamento": "Huila"
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "13325346567",
       "nombres": "seis",
       "apellidos": "sanu",
@@ -84,9 +93,11 @@
       "fechaNacimiento": "2000-06-01",
       "ciudad": "manizales",
       "estado": "Inactivo",
-      "id": 5
+      "id": 5,
+      "departamento": "Caldas"
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "1074239412",
       "nombres": "thors",
       "apellidos": "Karlsefni",
@@ -96,11 +107,13 @@
       "fechaNacimiento": "2007-09-10",
       "ciudad": "vinland",
       "estado": "Activo",
-      "id": 6
+      "id": 6,
+      "departamento": "Huila"
     }
   ],
   "instructores": [
     {
+      "tipoDocumento": "C.C",
       "documento": "1075328265",
       "nombres": "Beimar",
       "apellidos": "patiño",
@@ -110,6 +123,7 @@
       "id": 1
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "1075912340",
       "nombres": "laura",
       "apellidos": "gomez",
@@ -119,6 +133,7 @@
       "id": 3
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "13325346567",
       "nombres": "san",
       "apellidos": "Ortiz",
@@ -128,6 +143,7 @@
       "id": 2
     },
     {
+      "tipoDocumento": "C.C",
       "documento": "1072984381",
       "nombres": "kevin",
       "apellidos": "piernastronchadas",
