@@ -151,16 +151,16 @@ function buildFormHtml(item = null) {
         <label class="form-label small" for="apr-apellidos">Apellidos <span class="text-danger">*</span></label>
         <input id="apr-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
-      <div class="col-md-4">
+      <div class="col-4">
         <label class="form-label small" for="apr-tipo-doc">Tipo doc. <span class="text-danger">*</span></label>
         <select id="apr-tipo-doc" name="tipoDocumento" class="form-select form-select-sm" required>
           <option value="C.C" ${(item?.tipoDocumento ?? 'C.C') === 'C.C' ? 'selected' : ''}>C.C</option>
           <option value="T.I" ${item?.tipoDocumento === 'T.I' ? 'selected' : ''}>T.I</option>
         </select>
       </div>
-      <div class="col-md-4">
-        <label class="form-label small" for="apr-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
-        <input id="apr-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+      <div class="col-8">
+        <label class="form-label small" for="apr-doc">Documento <span class="text-danger">*</span></label>
+        <input id="apr-doc" name="documento" inputmode="numeric" maxlength="11" placeholder="6–11 dígitos" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
       <div class="col-md-4">
         <label class="form-label small" for="apr-estado">Estado <span class="text-danger">*</span></label>
@@ -169,7 +169,7 @@ function buildFormHtml(item = null) {
           <option value="Inactivo" ${item?.estado === 'Inactivo' ? 'selected' : ''}>Inactivo</option>
         </select>
       </div>
-      <div class="col-12">
+      <div class="col-md-8">
         <label class="form-label small" for="apr-programa">Programa <span class="text-danger">*</span></label>
         <select id="apr-programa" name="programaId" class="form-select form-select-sm" required>
           <option value="">Selecciona un programa...</option>

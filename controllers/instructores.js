@@ -126,16 +126,16 @@ function buildFormHtml(item = null) {
         <label class="form-label small" for="inst-apellidos">Apellidos <span class="text-danger">*</span></label>
         <input id="inst-apellidos" name="apellidos" maxlength="60" class="form-control form-control-sm" value="${escapeHtml(item?.apellidos ?? '')}" required />
       </div>
-      <div class="col-md-4">
+      <div class="col-4">
         <label class="form-label small" for="inst-tipo-doc">Tipo doc. <span class="text-danger">*</span></label>
         <select id="inst-tipo-doc" name="tipoDocumento" class="form-select form-select-sm" required>
           <option value="C.C" ${(item?.tipoDocumento ?? 'C.C') === 'C.C' ? 'selected' : ''}>C.C</option>
           <option value="T.I" ${item?.tipoDocumento === 'T.I' ? 'selected' : ''}>T.I</option>
         </select>
       </div>
-      <div class="col-md-4">
-        <label class="form-label small" for="inst-doc">Documento (6–11 dígitos) <span class="text-danger">*</span></label>
-        <input id="inst-doc" name="documento" inputmode="numeric" maxlength="11" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+      <div class="col-8">
+        <label class="form-label small" for="inst-doc">Documento <span class="text-danger">*</span></label>
+        <input id="inst-doc" name="documento" inputmode="numeric" maxlength="11" placeholder="6–11 dígitos" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
       <div class="col-md-4">
         <label class="form-label small" for="inst-estado">Estado <span class="text-danger">*</span></label>
@@ -144,13 +144,13 @@ function buildFormHtml(item = null) {
           <option value="false" ${!isActive ? 'selected' : ''}>Inactivo</option>
         </select>
       </div>
+      <div class="col-md-8">
+        <label class="form-label small" for="inst-esp">Especialidad <span class="text-danger">*</span></label>
+        <input id="inst-esp" name="especialidad" maxlength="80" class="form-control form-control-sm" value="${escapeHtml(item?.especialidad ?? '')}" required />
+      </div>
       <div class="col-12">
         <label class="form-label small" for="inst-correo">Correo electrónico <span class="text-danger">*</span></label>
         <input id="inst-correo" name="correo" type="email" maxlength="100" class="form-control form-control-sm" value="${escapeHtml(item?.correo ?? '')}" required />
-      </div>
-      <div class="col-12">
-        <label class="form-label small" for="inst-esp">Especialidad <span class="text-danger">*</span></label>
-        <input id="inst-esp" name="especialidad" maxlength="80" class="form-control form-control-sm" value="${escapeHtml(item?.especialidad ?? '')}" required />
       </div>
     </div>
   `;
