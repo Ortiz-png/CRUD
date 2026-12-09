@@ -64,11 +64,6 @@ const columns = [
       return badge(val.toFixed(1), val >= 3 ? 'success' : 'danger');
     },
   },
-  {
-    key: 'observacion',
-    label: 'Observación',
-    render: (r) => escapeHtml(r.observacion || '—'),
-  },
 ];
 
 const averageColumns = [
@@ -302,7 +297,7 @@ async function handleDelete(item) {
   }
 }
 
-async function loadData() {
+async function loadData(showStatusToast = true) {
   loadingState(tableContainer);
   loadingState(averagesContainer, 3);
   try {
@@ -318,6 +313,9 @@ async function loadData() {
     state.cursos = cursos;
     populateMatriculaFilter();
     render();
+    if (showStatusToast) {
+      toast(`Consulta completada (HTTP ${api.getLastStatus() ?? 200} OK).`, 'info', 2600);
+    }
   } catch (error) {
     errorState(tableContainer, error.message, loadData);
     errorState(averagesContainer, error.message, loadData);

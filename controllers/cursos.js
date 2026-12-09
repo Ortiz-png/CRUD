@@ -271,7 +271,7 @@ async function handleDelete(item) {
   }
 }
 
-async function loadData() {
+async function loadData(showStatusToast = true) {
   loadingState(tableContainer);
   try {
     const [cursos, instructores, programas] = await Promise.all([
@@ -284,6 +284,9 @@ async function loadData() {
     state.programas = programas;
     populateProgramaFilter();
     render();
+    if (showStatusToast) {
+      toast(`Consulta completada (HTTP ${api.getLastStatus() ?? 200} OK).`, 'info', 2600);
+    }
   } catch (error) {
     errorState(tableContainer, error.message, loadData);
   }

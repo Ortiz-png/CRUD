@@ -289,7 +289,7 @@ async function handleDelete(item) {
   }
 }
 
-async function loadData() {
+async function loadData(showStatusToast = true) {
   loadingState(tableContainer);
   try {
     const [matriculas, aprendices, cursos] = await Promise.all([
@@ -302,6 +302,9 @@ async function loadData() {
     state.cursos = cursos;
     populateCursoFilter();
     render();
+    if (showStatusToast) {
+      toast(`Consulta completada (HTTP ${api.getLastStatus() ?? 200} OK).`, 'info', 2600);
+    }
   } catch (error) {
     errorState(tableContainer, error.message, loadData);
   }
