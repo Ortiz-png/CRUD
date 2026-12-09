@@ -84,7 +84,7 @@ Aplicación web para la gestión académica con operaciones **CRUD completas**, 
 
 ## Evidencia de funcionamiento
 
-![Ejecución simultánea navegador y consola del servidor](./docs/evidencia-servidor-navegador.png)
+![Ejecución simultánea navegador y consola del servidor](./docs/evidencia-servidor-navegador.jpg)
 
 ![Vista de Calificaciones con observaciones y promedios](./docs/evidencia-calificaciones.png)
 
