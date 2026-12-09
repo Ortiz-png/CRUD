@@ -3,6 +3,19 @@ import { getTodayLocalISO, normalizeId } from './utils.js';
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const CODE_REGEX = /^[A-Za-z0-9_-]{3,12}$/;
 const DOC_REGEX = /^\d{6,11}$/;
+const DOC_MIGRACION_REGEX = /^\d{6,15}$/;
+const PASAPORTE_REGEX = /^[A-Za-z0-9]{6,15}$/;
+const VALID_DOC_TYPES = ['C.C', 'T.I', 'C.E', 'PA', 'PEP', 'PPT'];
+
+function getDocValidationError(tipoDocumento, doc) {
+  if (tipoDocumento === 'PA') {
+    return PASAPORTE_REGEX.test(doc) ? null : 'Pasaporte: 6 a 15 letras o números (sin espacios).';
+  }
+  if (tipoDocumento === 'PEP' || tipoDocumento === 'PPT') {
+    return DOC_MIGRACION_REGEX.test(doc) ? null : 'Solo números (6 a 15 dígitos).';
+  }
+  return DOC_REGEX.test(doc) ? null : 'Solo números (6 a 11 dígitos, sin puntos ni espacios).';
+}
 const PHONE_REGEX = /^(?!(\d)\1{9})\d{10}$/;
 const NAME_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s]{2,60}$/;
 const CITY_REGEX = /^[A-Za-zÁÉÍÓÚáéíóúÑñÜü\s.-]{2,60}$/;
@@ -72,12 +85,13 @@ export function validateAprendiz(
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
-  if (!['C.C', 'T.I'].includes(data.tipoDocumento)) {
-    errors.tipoDocumento = 'Selecciona C.C o T.I.';
+  if (!VALID_DOC_TYPES.includes(data.tipoDocumento)) {
+    errors.tipoDocumento = 'Selecciona C.C, T.I, C.E, PA, PEP o PPT.';
   }
 
-  if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'Solo números (6 a 11 dígitos, sin puntos ni espacios).';
+  const docError = getDocValidationError(data.tipoDocumento, doc);
+  if (docError) {
+    errors.documento = docError;
   } else if (
     existingAprendices.some(
       (a) =>
@@ -153,12 +167,13 @@ export function validateInstructor(data, existingInstructores = [], editingId = 
   const errors = {};
   const doc = String(data.documento ?? '').trim();
 
-  if (!['C.C', 'T.I'].includes(data.tipoDocumento)) {
-    errors.tipoDocumento = 'Selecciona C.C o T.I.';
+  if (!VALID_DOC_TYPES.includes(data.tipoDocumento)) {
+    errors.tipoDocumento = 'Selecciona C.C, T.I, C.E, PA, PEP o PPT.';
   }
 
-  if (!DOC_REGEX.test(doc)) {
-    errors.documento = 'Solo números (6 a 11 dígitos, sin puntos ni espacios).';
+  const docError = getDocValidationError(data.tipoDocumento, doc);
+  if (docError) {
+    errors.documento = docError;
   } else if (
     existingInstructores.some(
       (i) =>

@@ -131,11 +131,15 @@ function buildFormHtml(item = null) {
         <select id="inst-tipo-doc" name="tipoDocumento" class="form-select form-select-sm" required>
           <option value="C.C" ${(item?.tipoDocumento ?? 'C.C') === 'C.C' ? 'selected' : ''}>C.C</option>
           <option value="T.I" ${item?.tipoDocumento === 'T.I' ? 'selected' : ''}>T.I</option>
+          <option value="C.E" ${item?.tipoDocumento === 'C.E' ? 'selected' : ''}>C.E</option>
+          <option value="PA" ${item?.tipoDocumento === 'PA' ? 'selected' : ''}>PA (Pasaporte)</option>
+          <option value="PEP" ${item?.tipoDocumento === 'PEP' ? 'selected' : ''}>PEP</option>
+          <option value="PPT" ${item?.tipoDocumento === 'PPT' ? 'selected' : ''}>PPT</option>
         </select>
       </div>
       <div class="col-8">
         <label class="form-label small" for="inst-doc">Documento <span class="text-danger">*</span></label>
-        <input id="inst-doc" name="documento" inputmode="numeric" maxlength="11" placeholder="6–11 dígitos" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
+        <input id="inst-doc" name="documento" maxlength="15" placeholder="6–15 caracteres" class="form-control form-control-sm" value="${escapeHtml(item?.documento ?? '')}" required />
       </div>
       <div class="col-md-4">
         <label class="form-label small" for="inst-estado">Estado <span class="text-danger">*</span></label>

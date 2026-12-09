@@ -2,6 +2,15 @@
 
 Aplicación web para la gestión académica con operaciones **CRUD completas**, validaciones de negocio y resolución de relaciones sobre las 6 entidades del sistema: `programas`, `aprendices`, `instructores`, `cursos`, `matriculas` y `calificaciones`.
 
+## Enfoque y reglas de negocio (SENA · Colombia)
+
+El aplicativo está orientado a la gestión académica de formación titulada del **SENA en Colombia** (niveles **Técnico** y **Tecnólogo**), por lo que sus validaciones siguen el contexto colombiano:
+
+* **Edad mínima del aprendiz (14 años):** en el SENA se permite el ingreso a formación titulada a partir de los **14 años** (fecha de nacimiento válida desde `1940-01-01` hasta 14 años antes de la fecha actual).
+* **Identificación en Colombia (SENA):** **`C.C`** (Cédula de Ciudadanía), **`T.I`** (Tarjeta de Identidad), **`C.E`** (Cédula de Extranjería), **`PA`** (Pasaporte, alfanumérico de `6–15` caracteres), **`PEP`** (Permiso Especial de Permanencia) y **`PPT`** (Permiso por Protección Temporal), sin duplicados.
+* **Contacto y ubicación:** teléfono colombiano de `10` dígitos numéricos, correo con formato válido (`@` y dominio), selección entre los **33 departamentos de Colombia** y municipio.
+* **Escala de calificación:** notas de **`0.0` a `5.0`** (máximo un decimal), con aprobación desde `3.0`.
+
 ---
 
 ## Arquitectura (Modelo - Vista - Controlador)
