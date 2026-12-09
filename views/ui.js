@@ -207,12 +207,12 @@ export function renderTable(
         .map((col) => {
           const content = col.render ? col.render(row) : escapeHtml(row[col.key] ?? '—');
           const cls = col.numeric ? ' class="num-cell"' : '';
-          return `<td${cls}>${content}</td>`;
+          return `<td${cls} data-label="${escapeHtml(col.label)}">${content}</td>`;
         })
         .join('');
 
       const actionsCell = hasActions
-        ? `<td>
+        ? `<td data-label="Acciones">
             <div class="table-actions">
               ${actions
           .map(
