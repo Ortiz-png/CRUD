@@ -79,9 +79,3 @@ Aplicación web para la gestión académica con operaciones **CRUD completas**, 
 * **Matrículas:** CRUD con selectores dependientes de aprendiz y curso, prevención de duplicidad activa y validación de estados (`Activo` y `Disponible`).
 * **Calificaciones:** CRUD restringido a matrículas en estado `Matriculado`, notas entre `0.0` y `5.0` (hasta un decimal), más tabla de promedios agrupados por matrícula.
 * **Integridad referencial:** bloquea la eliminación de instructores, aprendices, cursos o matrículas que tengan registros dependientes asociados.
-
----
-
-## Evidencia de funcionamiento
-
-![Vista de Calificaciones con observaciones y promedios](./docs/evidencia-calificaciones.png)
