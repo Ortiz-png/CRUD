@@ -79,3 +79,31 @@ Aplicación web para la gestión académica con operaciones **CRUD completas**, 
 * **Matrículas:** CRUD con selectores dependientes de aprendiz y curso, prevención de duplicidad activa y validación de estados (`Activo` y `Disponible`).
 * **Calificaciones:** CRUD restringido a matrículas en estado `Matriculado`, notas entre `0.0` y `5.0` (hasta un decimal), más tabla de promedios agrupados por matrícula.
 * **Integridad referencial:** bloquea la eliminación de instructores, aprendices, cursos o matrículas que tengan registros dependientes asociados.
+
+---
+
+## Evidencia de funcionamiento
+
+![Vista de Calificaciones con observaciones y promedios](./docs/evidencia-calificaciones.png)
+
+### Registros de actividad en consola (`json-server`)
+
+```text
+> gestion-academica-json-server@1.0.0 start
+> json-server models/db.json --port 3000 --static .
+
+  Resources
+  http://localhost:3000/programas
+  http://localhost:3000/aprendices
+  http://localhost:3000/instructores
+  http://localhost:3000/cursos
+  http://localhost:3000/matriculas
+  http://localhost:3000/calificaciones
+
+GET /programas 304 8.868 ms - -
+GET /aprendices 304 9.130 ms - -
+GET /instructores 304 9.347 ms - -
+GET /cursos 304 9.195 ms - -
+GET /matriculas 304 9.386 ms - -
+GET /calificaciones 304 9.668 ms - -
+```
