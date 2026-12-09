@@ -131,8 +131,11 @@ function buildFormHtml(item = null) {
     item?.programaId,
     (p) => `${p.nombre} (${p.codigo})`
   );
+  const activeInstructores = state.instructores.filter(
+    (i) => i.estado === true || normalizeId(i.id) === normalizeId(item?.instructorId)
+  );
   const instructorOptions = buildSelectOptions(
-    state.instructores,
+    activeInstructores,
     item?.instructorId,
     (i) => `${getFullName(i)} · ${i.especialidad ?? ''}`
   );
