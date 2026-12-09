@@ -64,6 +64,11 @@ const columns = [
       return badge(val.toFixed(1), val >= 3 ? 'success' : 'danger');
     },
   },
+  {
+    key: 'observacion',
+    label: 'Observación',
+    render: (r) => escapeHtml(r.observacion || '—'),
+  },
 ];
 
 const averageColumns = [
