@@ -111,7 +111,7 @@ function getToastContainer() {
 export function toast(message, type = 'info', durationMs = 3800) {
   const container = getToastContainer();
   const item = document.createElement('div');
-  item.className = `toast toast--${type}`;
+  item.className = `toast show toast--${type}`;
   item.setAttribute('role', type === 'error' ? 'alert' : 'status');
   item.innerHTML = `
     <span>${escapeHtml(message)}</span>
@@ -389,17 +389,17 @@ export function confirmDialog({
     const titleId = `confirm-title-${Date.now()}`;
 
     backdrop.innerHTML = `
-      <div class="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${titleId}">
-        <div class="modal-header">
-          <h2 id="${titleId}" class="modal-title">${escapeHtml(title)}</h2>
-          <button type="button" class="btn btn-ghost" data-cancel aria-label="Cerrar">&times;</button>
+      <div class="modal-dialog" role="alertdialog" aria-modal="true" aria-labelledby="${titleId}" style="max-width: 440px;">
+        <div class="modal-header border-0 pb-1">
+          <h2 id="${titleId}" class="modal-title fs-6 fw-semibold">${escapeHtml(title)}</h2>
+          <button type="button" class="btn btn-ghost btn-sm" data-cancel aria-label="Cerrar">&times;</button>
         </div>
-        <div class="modal-body">
-          <p style="margin: 0; color: var(--text-muted);">${escapeHtml(message)}</p>
+        <div class="modal-body border-0 pt-2 pb-3">
+          <p class="mb-0 small text-body-secondary">${escapeHtml(message)}</p>
         </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" data-cancel>Cancelar</button>
-          <button type="button" class="btn ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm>
+        <div class="modal-footer border-0 pt-1 gap-2">
+          <button type="button" class="btn btn-secondary btn-sm" data-cancel>Cancelar</button>
+          <button type="button" class="btn btn-sm ${danger ? 'btn-danger' : 'btn-primary'}" data-confirm>
             ${escapeHtml(confirmLabel)}
           </button>
         </div>

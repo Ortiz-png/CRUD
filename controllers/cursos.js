@@ -248,18 +248,18 @@ async function handleDelete(item) {
   if (isBusy) return;
   isBusy = true;
   try {
+    const confirmed = await confirmDialog({
+      title: 'Eliminar curso',
+      message: `¿Seguro que deseas eliminar el curso "${item.nombre}"?`,
+    });
+    if (!confirmed) return;
+
     const freshMatriculas = await api.getAll('matriculas');
     const blockReason = getDeleteBlockReason('cursos', item.id, { matriculas: freshMatriculas });
     if (blockReason) {
       toast(blockReason, 'warning', 5000);
       return;
     }
-
-    const confirmed = await confirmDialog({
-      title: 'Eliminar curso',
-      message: `¿Seguro que deseas eliminar el curso "${item.nombre}"?`,
-    });
-    if (!confirmed) return;
 
     await api.remove('cursos', item.id);
     toast(`Curso eliminado (HTTP ${api.getLastStatus()} OK).`, 'success');

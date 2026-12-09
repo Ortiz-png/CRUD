@@ -175,6 +175,12 @@ async function handleDelete(item) {
   if (isBusy) return;
   isBusy = true;
   try {
+    const confirmed = await confirmDialog({
+      title: 'Eliminar programa',
+      message: `¿Seguro que deseas eliminar el programa "${item.nombre}"?`,
+    });
+    if (!confirmed) return;
+
     const freshAprendices = await api.getAll('aprendices');
     state.aprendices = freshAprendices;
     const blockReason = getDeleteBlockReason('programas', item.id, {
@@ -184,12 +190,6 @@ async function handleDelete(item) {
       toast(blockReason, 'warning', 5000);
       return;
     }
-
-    const confirmed = await confirmDialog({
-      title: 'Eliminar programa',
-      message: `¿Seguro que deseas eliminar el programa "${item.nombre}"?`,
-    });
-    if (!confirmed) return;
 
     await api.remove('programas', item.id);
     toast(`Programa eliminado (HTTP ${api.getLastStatus()} OK).`, 'success');
